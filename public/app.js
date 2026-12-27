@@ -1259,25 +1259,13 @@ function renderChatBar() {
 }
 
 function renderQuota() {
-  const x = t();
-  const resetTxt = formatLocalReset(st.resetAt);
-  const fill = (el) => {
+  // Frontend uses the personal message form rather than the old AI chat quota; keep containers hidden and empty.
+  for (const id of ["quota", "sideQuota"]) {
+    const el = $(id);
+    if (!el) continue;
     el.replaceChildren();
-    if (st.plan === "premium") {
-      el.textContent = x.leftP(st.remaining ?? 0) + ((st.remaining ?? 0) <= 5 && resetTxt ? ` · ${resetTxt}` : "");
-      return;
-    }
-    if ((st.remaining ?? 0) > 0) {
-      el.textContent = x.left(st.remaining);
-      return;
-    }
-    el.append(x.noneLeft + (resetTxt ? ` ${resetTxt} · ` : " "));
-    const b = Object.assign(document.createElement("b"), { textContent: x.unlock });
-    b.onclick = openPaywall;
-    el.append(b);
-  };
-  fill($("quota"));
-  fill($("sideQuota"));
+    el.hidden = true;
+  }
 }
 
 const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
