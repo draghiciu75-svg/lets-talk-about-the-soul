@@ -882,7 +882,7 @@
     ctx.fillText("Constantin Daniel Ziegler", 100, 1196);
     ctx.fillStyle = "#fbbf24";
     ctx.font = "600 23px monospace";
-    ctx.fillText("20+ YRS COUNSELING · 5 LEI / 1 € / 1 $", 100, 1236);
+    ctx.fillText("20+ YRS COUNSELING", 100, 1236);
     ctx.fillStyle = "rgba(255,255,255,0.65)";
     ctx.font = "500 22px monospace";
     ctx.fillText("draghiciu75-svg.github.io/not-your-bible-chat-en", 100, 1272);

@@ -792,19 +792,19 @@ window.NYBC_LENSES = [
       label: "Bani & Zeciuială",
       title: "Generozitatea din vinovăție e doar o factură mascată",
       desc: "Dăruiește liber, când vrei și poți — niciodată sub amenințare sau presiune de la amvon.",
-      prompts: ["Ce spune Biblia de fapt despre zeciuială și presiunea financiară?", "De ce cer multe aplicații de credință 100$ pe an?"]
+      prompts: ["Ce spune Biblia de fapt despre zeciuială și presiunea financiară?"]
     },
     en: {
       label: "Money & Tithing",
       title: "Guilt-tripped giving is just an invoice in disguise",
       desc: "Give freely when you want to and can — never under threats, shame, or pulpit pressure.",
-      prompts: ["What does the Bible actually say about tithing without guilt?", "Why do you charge $1/mo when other faith apps charge $100/yr?"]
+      prompts: ["What does the Bible actually say about tithing without guilt?"]
     },
     de: {
       label: "Geld & Zehnter",
       title: "Geben aus Schuldgefühl ist nur eine getarnte Rechnung",
       desc: "Gib freiwillig, wenn du willst und kannst — niemals unter Druck oder Angst.",
-      prompts: ["Was sagt die Bibel wirklich über den Zehnten ohne Druck?", "Warum kostet euer Abo 1 €/Monat statt 100 €/Jahr?"]
+      prompts: ["Was sagt die Bibel wirklich über den Zehnten ohne Druck?"]
     }
   }
 ];
@@ -878,26 +878,6 @@ window.NYBC_BUILTIN_PLANS = [
 ];
 
 window.NYBC_BUILTIN_QAS = [
-  {
-    id: "qa-1",
-    tag: "Church Hurt",
-    askedCount: 418,
-    ro: {
-      question: "De ce ai făcut aplicația asta cu 5 lei / 1 € / 1 $ când alții cer 100 $ pe an?",
-      answer: "Pentru că fac proiectul acesta din pasiune și din 20 de ani de counseling, nu ca să scot bani din singurătatea oamenilor. Suma simbolică acoperă doar serverele de AI și păstrează comunitatea deschisă.",
-      moral: "Grija pentru oameni nu ar trebui să arate ca un abonament de lux."
-    },
-    en: {
-      question: "Why is this $1 / €1 / 5 RON a month when other Bible apps charge $100/year?",
-      answer: "Because I build this out of passion and 20 years of counseling — not to profit off people's loneliness. This symbolic tier only covers AI server costs and keeps human care open to everyone.",
-      moral: "Honest human care should never feel like a luxury upsell."
-    },
-    de: {
-      question: "Warum kostet das 1 € / 1 $ / 5 RON pro Monat statt 100 €/Jahr?",
-      answer: "Weil ich dieses Projekt aus Leidenschaft und 20 Jahren Beratung baue — nicht für Profit. Der symbolische Beitrag deckt nur die KI-Server und hält menschliche Hilfe für alle offen.",
-      moral: "Echte Fürsorge sollte niemals eine teure Abo-Falle sein."
-    }
-  },
   {
     id: "qa-2",
     tag: "Bible Context",
