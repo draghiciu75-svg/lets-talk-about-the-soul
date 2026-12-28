@@ -1026,8 +1026,10 @@
   /* ==================== RENDERERS: EXPLORE ==================== */
   function renderLibrary() {
     const t = UI[lang];
-    const q = normalize(byId("libSearch").value.trim());
+    const searchEl = byId("libSearch");
     const listEl = byId("libList");
+    if (!searchEl || !listEl) return;
+    const q = normalize(searchEl.value.trim());
     listEl.innerHTML = "";
 
     const customItems = getCombinedNotes()
@@ -1083,6 +1085,7 @@
   function renderQAs() {
     const t = UI[lang];
     const list = byId("qaList");
+    if (!list) return;
     list.innerHTML = "";
     getCombinedQAs().forEach((qa) => {
       const card = document.createElement("article");
@@ -1932,7 +1935,7 @@
     if (byId("installIos")) byId("installIos").innerHTML = t.installIos;
     if (byId("installAndroid")) byId("installAndroid").innerHTML = t.installAndroid;
 
-    byId("libSearch").placeholder = t.searchPh;
+    if (byId("libSearch")) byId("libSearch").placeholder = t.searchPh;
     byId("journalInput").placeholder = t.journalPh;
     if (byId("directContactName")) byId("directContactName").placeholder = t.contactPhName || "";
     if (byId("directContactEmail")) byId("directContactEmail").placeholder = t.contactPhEmail || "";
@@ -2070,7 +2073,7 @@
   document.querySelectorAll("#exploreSubtabs .subtab-btn").forEach((b) => {
     b.addEventListener("click", () => activateExploreSubtab(b.dataset.sub));
   });
-  byId("libSearch").addEventListener("input", renderLibrary);
+  byId("libSearch")?.addEventListener("input", renderLibrary);
   document.querySelectorAll("#libFilters .filter-pill").forEach((p) => {
     p.addEventListener("click", () => {
       document.querySelectorAll("#libFilters .filter-pill").forEach((x) => x.classList.remove("active"));
@@ -2673,7 +2676,7 @@
     });
   }
 
-  byId("configAdminForm").addEventListener("submit", async (e) => {
+  byId("configAdminForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const st = byId("configAdminStatus");
     if (!adminUnlocked) {
