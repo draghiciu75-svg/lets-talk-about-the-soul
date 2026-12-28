@@ -1,6 +1,6 @@
 # Ghid Publicare Android (Google Play) & Apple (App Store)
 
-Aplicația mobilă **Let’s Talk About the Soul** (`app.notyourchurch.biblechat.en`) este pregătită tehnic cu **Capacitor 7** și pipeline automat GitHub Actions care generează pachetele native (`.apk`, `.aab` și `.ipa` / proiect Xcode) direct din cloud — nu ai nevoie de Android Studio sau Xcode instalate local pe Mac pentru build.
+Aplicația mobilă **Let’s Talk About the Soul** (`com.danieldraghiciu.letstalkaboutthesoul`) este pregătită tehnic cu **Capacitor 7** și pipeline automat GitHub Actions care generează pachetele native (`.apk`, `.aab` și `.ipa` / proiect Xcode) direct din cloud — nu ai nevoie de Android Studio sau Xcode instalate local pe Mac pentru build.
 
 ---
 
@@ -35,7 +35,7 @@ Din [Apple Developer Portal](https://developer.apple.com) & [App Store Connect](
 - `APPLE_TEAM_ID` — Team ID (10 caractere)
 - `APPLE_CERT_P12_BASE64` — certificatul **Apple Distribution** exportat `.p12`, codat base64
 - `APPLE_CERT_PASSWORD` — parola fișierului `.p12`
-- `APPLE_PROVISIONING_PROFILE_BASE64` — profilul **App Store Connect** pentru Bundle ID `app.notyourchurch.biblechat.en`, codat base64
+- `APPLE_PROVISIONING_PROFILE_BASE64` — profilul **App Store Connect** pentru Bundle ID `com.danieldraghiciu.letstalkaboutthesoul`, codat base64
 - *(Opțional, pentru upload automat în TestFlight)*:
   - `APP_STORE_CONNECT_API_KEY_ID`
   - `APP_STORE_CONNECT_ISSUER_ID`
@@ -69,7 +69,7 @@ Din [Apple Developer Portal](https://developer.apple.com) & [App Store Connect](
 
 ---
 
-## 5. Ultimele 2 verificări de business înainte de „Submit for Review”
+## 5. Verificări finale înainte de „Submit for Review”
 
-1. **Datele juridice PFA:** completează cele 8 marcaje `[TODO_LAUNCH: ...]` din `shared/privacy.html` și `shared/terms.html`, apoi rulează `npm run sync:surfaces` și `npm run check:launch:strict`.
-2. **Denumirea în magazine:** verifică riscul de confuzie al mărcii „Let’s Talk About the Soul” față de „Bible Chat” înainte de depunerea publică în App Store și Google Play.
+1. **Verificări legale & build:** `shared/privacy.html` și `shared/terms.html` nu mai au marcaje `[TODO_LAUNCH]`. Rulează `npm run sync:surfaces:check`, `npm run check:launch:strict` și `npm run check:store` înainte de submit.
+2. **Denumirea și Bundle ID:** aliniază `appId` (actual `com.danieldraghiciu.letstalkaboutthesoul`) și numele final al aplicației înainte de depunerea publică în App Store și Google Play.

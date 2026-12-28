@@ -1026,8 +1026,10 @@
   /* ==================== RENDERERS: EXPLORE ==================== */
   function renderLibrary() {
     const t = UI[lang];
-    const q = normalize(byId("libSearch").value.trim());
+    const searchEl = byId("libSearch");
     const listEl = byId("libList");
+    if (!searchEl || !listEl) return;
+    const q = normalize(searchEl.value.trim());
     listEl.innerHTML = "";
 
     const customItems = getCombinedNotes()
@@ -1083,6 +1085,7 @@
   function renderQAs() {
     const t = UI[lang];
     const list = byId("qaList");
+    if (!list) return;
     list.innerHTML = "";
     getCombinedQAs().forEach((qa) => {
       const card = document.createElement("article");
@@ -1932,7 +1935,7 @@
     if (byId("installIos")) byId("installIos").innerHTML = t.installIos;
     if (byId("installAndroid")) byId("installAndroid").innerHTML = t.installAndroid;
 
-    byId("libSearch").placeholder = t.searchPh;
+    if (byId("libSearch")) byId("libSearch").placeholder = t.searchPh;
     byId("journalInput").placeholder = t.journalPh;
     if (byId("directContactName")) byId("directContactName").placeholder = t.contactPhName || "";
     if (byId("directContactEmail")) byId("directContactEmail").placeholder = t.contactPhEmail || "";
@@ -2070,7 +2073,7 @@
   document.querySelectorAll("#exploreSubtabs .subtab-btn").forEach((b) => {
     b.addEventListener("click", () => activateExploreSubtab(b.dataset.sub));
   });
-  byId("libSearch").addEventListener("input", renderLibrary);
+  byId("libSearch")?.addEventListener("input", renderLibrary);
   document.querySelectorAll("#libFilters .filter-pill").forEach((p) => {
     p.addEventListener("click", () => {
       document.querySelectorAll("#libFilters .filter-pill").forEach((x) => x.classList.remove("active"));
@@ -2673,7 +2676,7 @@
     });
   }
 
-  byId("configAdminForm").addEventListener("submit", async (e) => {
+  byId("configAdminForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const st = byId("configAdminStatus");
     if (!adminUnlocked) {
@@ -2764,8 +2767,22 @@
     byId("directContactMessage")?.focus();
   });
 
+  const CRISIS_RE = /\b(suicid(?:e|al)|kill myself|end my life|want to die|self[- ]?harm|hurt myself|sinucid|s[ăa]\s+mor|[îi]mi\s+fac\s+r[ăa]u|suizid|selbstmord|umbringen|mir\s+etwas\s+anzutun)\b/i;
+
+  function checkContactCrisis(text) {
+    const banner = byId("directContactCrisisBanner");
+    if (!banner) return false;
+    const hit = CRISIS_RE.test(String(text || ""));
+    banner.hidden = !hit;
+    banner.style.display = hit ? "block" : "none";
+    return hit;
+  }
+
   const directContactForm = byId("directContactForm");
   if (directContactForm) {
+    byId("directContactMessage")?.addEventListener("input", (ev) => {
+      checkContactCrisis(ev.target.value);
+    });
     directContactForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const t = UI[lang];
@@ -2778,6 +2795,7 @@
       const btn = byId("btnDirectContactSubmit");
 
       statusEl.className = "status-note";
+      checkContactCrisis(message);
 
       if (botcheck && botcheck.checked) {
         directContactForm.reset();
@@ -2815,7 +2833,7 @@
             topic,
             language: lang.toUpperCase(),
             message,
-            gdpr_art9_consent: "explicit_16plus_yes",
+            gdpr_art9_consent: "explicit_18plus_yes",
             source: "\"LET'S TALK ABOUT THE SOUL\"",
             page_url: location.href
           })
@@ -2824,6 +2842,7 @@
         if (!res.ok) throw new Error(data.error || "Formspree request failed");
 
         directContactForm.reset();
+        checkContactCrisis("");
         statusEl.className = "status-note";
         statusEl.textContent = t.contactSuccess;
       } catch (err) {

@@ -950,6 +950,9 @@
                 <input type="checkbox" id="directContactConsent" name="gdpr_consent" required style="width:16px;height:16px;min-width:16px;margin-top:2px;" />
                 <span>I confirm I am 18+ and explicitly consent under Art. 6(1)(a) &amp; Art. 9(2)(a) GDPR to Constantin Daniel Ziegler processing my message (including any religious/spiritual beliefs I share) via Formspree to reply. Contact: <a href="mailto:11constantindan@gmail.com" style="text-decoration:underline;">11constantindan@gmail.com</a> · <a href="./privacy.html" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Privacy Policy</a>.</span>
               </label>
+              <div id="directContactCrisisBanner" role="alert" hidden style="display:none;padding:12px 14px;border-radius:12px;background:#fdecea;border:1px solid #f4c0b6;color:#7c2412;font-size:0.86rem;line-height:1.5;margin-bottom:10px;">
+                <strong>If you are in crisis:</strong> Stop using the app and contact real human help immediately — call <strong>112</strong> / <strong>911</strong> / <strong>999</strong>, call or text <strong>988</strong> (US/Canada), <strong>116 123</strong> (UK/IE), <strong>0800 111 0 111</strong> (DE), or visit <a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;color:#7c2412;">findahelpline.com</a>.
+              </div>
               <button type="submit" class="btn btn-dark" id="btnDirectContactSubmit">Send message →</button>
               <div class="status-note" id="directContactStatus" role="status" aria-live="polite"></div>
             </form>
@@ -966,87 +969,11 @@
           </div>
 
           <div class="subtabs" id="exploreSubtabs">
-            <button type="button" class="subtab-btn active" data-sub="lessons" id="subtabLessons">Bible &amp; Doctrines</button>
-            <button type="button" class="subtab-btn" data-sub="verses" id="subtabVerses">Verse Finder</button>
-            <button type="button" class="subtab-btn" data-sub="qa" id="subtabQA">Taboo Questions</button>
-            <button type="button" class="subtab-btn" data-sub="trivia" id="subtabTrivia">Bible Quiz</button>
-            <button type="button" class="subtab-btn" data-sub="characters" id="subtabCharacters">Personaje</button>
-            <button type="button" class="subtab-btn" data-sub="journal" id="subtabJournal">My Journal</button>
-          </div>
-
-          <!-- Sub-view A: Bible & Doctrines -->
-          <div id="exp-lessons" style="display:flex;flex-direction:column;gap:14px;">
-            <input type="search" class="input" id="libSearch" placeholder="Search..." />
-            <div class="filter-row" id="libFilters">
-              <button type="button" class="filter-pill active" data-cat="all" id="fltAll">All</button>
-              <button type="button" class="filter-pill" data-cat="ot" id="fltOt">Old Testament</button>
-              <button type="button" class="filter-pill" data-cat="nt" id="fltNt">New Testament</button>
-              <button type="button" class="filter-pill" data-cat="doctrine" id="fltDoc">Doctrines</button>
-              <button type="button" class="filter-pill" data-cat="life" id="fltLife">Life &amp; Counseling</button>
-              <button type="button" class="filter-pill" data-cat="cloud" id="fltCloud">Founder Published</button>
-            </div>
-            <div class="grid-2" id="libList"></div>
-          </div>
-
-          <!-- Sub-view V: Verse Finder by Emotion (+ User Custom Verses CRUD) -->
-          <div id="exp-verses" style="display:none;flex-direction:column;gap:14px;">
-            <div>
-              <h3 id="versesTitle" style="font-size:1.25rem;">Find a verse for exactly what you're carrying today</h3>
-              <p id="versesSub" style="color:var(--muted);font-size:0.88rem;">Every verse comes with honest historical context and a warm note from Constantin Ziegler.</p>
-            </div>
-            <div class="exp-toolbar">
-              <input type="search" class="input" id="verseSearch" placeholder="Search (peace, grace, anxiety, work, healing)..." />
-              <button type="button" class="btn btn-dark btn-sm" id="btnToggleVerseForm">+ Verset propriu</button>
-            </div>
-            <form id="customVerseForm" class="card card-cream inline-crud" style="display:none;">
-              <input type="hidden" id="cvEditId" value="" />
-              <div class="field"><input type="text" class="input" id="cvRef" maxlength="80" required placeholder="Reference (e.g. Psalm 23:1)" /></div>
-              <div class="field"><textarea class="input" id="cvText" rows="2" maxlength="1000" required placeholder="Textul versetului…"></textarea></div>
-              <div class="field"><input type="text" class="input" id="cvNote" maxlength="500" placeholder="Personal note (optional)…" /></div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="submit" class="btn btn-dark btn-sm" id="cvSaveBtn">Save verse</button>
-                <button type="button" class="btn btn-outline btn-sm" id="cvCancelBtn">Cancel</button>
-              </div>
-            </form>
-            <div class="filter-row" id="verseFilterRail"></div>
-            <div class="grid-2" id="versesList"></div>
-          </div>
-
-          <!-- Sub-view B: Taboo Q&A -->
-          <div id="exp-qa" style="display:none;flex-direction:column;gap:14px;">
-            <div class="grid-2" id="qaList"></div>
-          </div>
-
-          <!-- Sub-view C: Bible Quiz / Trivia (Live Score & Round Options) -->
-          <div id="exp-trivia" style="display:none;flex-direction:column;gap:14px;">
-            <div class="card card-cream trivia-toolbar" id="triviaControls"></div>
-            <div class="grid-2" id="triviaList"></div>
-          </div>
-
-          <!-- Sub-view E: Biblical Characters (Editorial Slot + Personal CRUD) -->
-          <div id="exp-characters" style="display:none;flex-direction:column;gap:14px;">
-            <div class="exp-toolbar">
-              <input type="search" class="input" id="charSearch" placeholder="Search biblical figures…" />
-              <button type="button" class="btn btn-dark btn-sm" id="btnToggleCharForm">+ Add figure</button>
-            </div>
-            <form id="customCharForm" class="card card-cream inline-crud" style="display:none;">
-              <input type="hidden" id="ccEditId" value="" />
-              <div class="grid-2">
-                <div class="field"><input type="text" class="input" id="ccName" maxlength="80" required placeholder="Nume" /></div>
-                <div class="field"><input type="text" class="input" id="ccRole" maxlength="120" placeholder="Role (optional)" /></div>
-              </div>
-              <div class="field"><textarea class="input" id="ccSummary" rows="2" maxlength="800" placeholder="Study notes (optional)…"></textarea></div>
-              <div class="field"><input type="text" class="input" id="ccRef" maxlength="120" placeholder="Bible references (optional)" /></div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="submit" class="btn btn-dark btn-sm" id="ccSaveBtn">Save</button>
-                <button type="button" class="btn btn-outline btn-sm" id="ccCancelBtn">Cancel</button>
-              </div>
-            </form>
-            <div class="grid-2" id="charactersList"></div>
+            <button type="button" class="subtab-btn active" data-sub="journal" id="subtabJournal">My Journal</button>
           </div>
 
           <!-- Sub-view D: Private Spiritual Journal (Categories + Title + Filter) -->
-          <div id="exp-journal" style="display:none;flex-direction:column;gap:14px;">
+          <div id="exp-journal" style="display:flex;flex-direction:column;gap:14px;">
             <div class="card card-cream">
               <h3 id="journalTitle" style="margin-bottom:4px;">Your Private Spiritual Journal</h3>
               <p id="journalSub" style="color:var(--muted);font-size:0.86rem;margin-bottom:12px;">Stored privately on your own device. Write down a doubt, gratitude, or honest thought.</p>
@@ -1216,7 +1143,6 @@
             <button type="button" class="subtab-btn" data-asub="qa" id="asubQa">+ Taboo Q&amp;A</button>
             <button type="button" class="subtab-btn" data-asub="plan" id="asubPlan">+ Study Plans</button>
             <button type="button" class="subtab-btn" data-asub="article" id="asubArticle">+ Blog &amp; Podcast</button>
-            <button type="button" class="subtab-btn" data-asub="config" id="asubConfig">⚙️ Settings (Legacy)</button>
           </div>
 
           <!-- ADMIN SUBTAB 1: BIBLE / DOCTRINE LESSON -->
@@ -1474,24 +1400,6 @@
               </form>
             </div>
             <div id="adminArticlesList" style="display:grid;gap:12px;"></div>
-          </div>
-
-          <!-- ADMIN SUBTAB 6: SETTINGS (LEGACY) -->
-          <div id="adm-config" style="display:none;flex-direction:column;gap:16px;">
-            <div class="card">
-              <h3 id="admConfigTitle" style="margin-bottom:6px;">Settings (Legacy – not active)</h3>
-              <p id="admConfigDesc" style="font-size:0.85rem;color:var(--muted);margin-bottom:14px;">
-                This section is legacy and is not used by the current human-only edition.
-              </p>
-              <form id="configAdminForm">
-                <div class="field">
-                  <label for="cfgCodes">Supporter / Scholarship Codes (comma-separated)</label>
-                  <input type="text" id="cfgCodes" placeholder="FRIEND2026, SCHOLARSHIP" />
-                </div>
-                <button type="submit" class="btn btn-gold" id="btnSaveConfig">Save Configuration</button>
-                <div class="status-note" id="configAdminStatus"></div>
-              </form>
-            </div>
           </div>
         </div>
       </section>
