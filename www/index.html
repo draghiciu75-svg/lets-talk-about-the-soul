@@ -345,7 +345,7 @@
         </div>
         <div class="nybc-proof-card">
           <strong>Real Human Community</strong>
-          <span>Connected to &quot;What Remains Sacred&quot;: conversations with Constantin, free at launch.</span>
+          <span>Connected to &quot;What Remains Sacred&quot;: conversations with Constantin, free of charge.</span>
         </div>
       </div>
     </section>
@@ -636,6 +636,7 @@
               <li><a href="./features/" data-t="footer.c1l3">Features &amp; Bible Quiz</a></li>
               <li><a href="./offers.html#platforms" data-t="footer.c1l5">iPhone &amp; Android setup</a></li>
               <li><a href="./faq/">FAQ</a></li>
+              <li><a href="./honest-conversation/">30-minute 1-on-1 call</a></li>
             </ul>
           </div>
           <div>
@@ -925,7 +926,7 @@
           <div class="human-bridge">
             <div>
               <h3 id="humanBannerTitle">Would you like to speak directly with Constantin?</h3>
-              <p id="humanBannerDesc">Join a small judgment-free Zoom circle or book a 1-on-1 talk with Constantin Ziegler (20+ yrs pastoral conversations).</p>
+              <p id="humanBannerDesc">Send a message, or ask for a free 30-minute 1-on-1 call with Constantin Ziegler (20+ yrs pastoral conversations).</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <a href="#view-chat" class="btn btn-gold btn-sm" id="humanWriteBtn">Write to Constantin ↓</a>
@@ -948,7 +949,7 @@
           <div class="card card-cream" id="directContactCard">
             <span class="eyebrow" id="contactCardEyebrow">DIRECT CONTACT · PERSONAL REPLY</span>
             <h2 id="contactCardTitle" style="font-size:1.35rem;margin:6px 0 4px;">Send a message directly to Constantin</h2>
-            <p id="contactCardSub" style="color:var(--muted);font-size:0.88rem;margin-bottom:14px;">For a free 15-min intro call, a small Zoom circle, a 1-on-1 conversation.</p>
+            <p id="contactCardSub" style="color:var(--muted);font-size:0.88rem;margin-bottom:14px;">Send a message, or ask for a free 30-minute 1-on-1 call. <a href="./honest-conversation/">About the call</a></p>
             <form id="directContactForm" novalidate>
               <input type="checkbox" name="botcheck" id="directContactBotcheck" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true" />
               <div class="grid-2">
@@ -964,57 +965,22 @@
               <div class="field">
                 <label for="directContactTopic" id="contactLblTopic">What would you like to talk about?</label>
                 <select id="directContactTopic" name="topic">
-                  <option value="Free 15-min intro call" id="contactOptIntro">Free 15-min intro call</option>
-                  <option value="Small Zoom Circle" id="contactOptCircle">Small Zoom circle (8–12 people)</option>
-                  <option value="One-on-One Conversation" id="contactOptOneOnOne">Private 1-on-1 conversation</option>
-                  <option value="Question / Feedback" id="contactOptFeedback">Question or feedback</option>
+                  <option value="Message or question" id="contactOptFeedback">A message or question</option>
+                  <option value="30-minute 1-on-1 call" id="contactOptOneOnOne">A 30-minute 1-on-1 call</option>
                 </select>
               </div>
+              <input type="checkbox" id="directContactBotcheck" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none" />
               <div class="field">
                 <label for="directContactMessage" id="contactLblMsg">Your message</label>
                 <textarea id="directContactMessage" name="message" required placeholder="Write a few lines about what is on your mind or how I can help..."></textarea>
               </div>
               <label for="directContactConsent" style="display:flex;align-items:flex-start;gap:8px;font-size:0.8rem;color:var(--muted);line-height:1.45;margin:6px 0 12px;cursor:pointer;">
                 <input type="checkbox" id="directContactConsent" name="gdpr_consent" required style="width:16px;height:16px;min-width:16px;margin-top:2px;" />
-                <span>I confirm I am 16+ and explicitly consent under Art. 6(1)(a) &amp; Art. 9(2)(a) GDPR to Constantin Daniel Ziegler processing my message (including any religious/spiritual beliefs I share) via Formspree to reply. Contact: <a href="mailto:11constantindan@gmail.com" style="text-decoration:underline;">11constantindan@gmail.com</a> · <a href="./privacy.html" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Privacy Policy</a>.</span>
+                <span>I confirm I am 16+ (if I am under 18, a parent or guardian agrees) and explicitly consent under Art. 6(1)(a) &amp; Art. 9(2)(a) GDPR to Constantin Daniel Ziegler processing my message (including any religious/spiritual beliefs I share) via Formspree to reply. Contact: <a href="mailto:11constantindan@gmail.com" style="text-decoration:underline;">11constantindan@gmail.com</a> · <a href="./privacy.html" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Privacy Policy</a>.</span>
               </label>
               <button type="submit" class="btn btn-dark" id="btnDirectContactSubmit">Send message →</button>
               <div class="status-note" id="directContactStatus" role="status" aria-live="polite"></div>
             </form>
-          </div>
-        </div>
-        <div id="legacyAiChat" hidden aria-hidden="true">
-          <div class="chat-shell">
-            <div class="chat-topbar">
-              <div class="tone-pills" id="tonePills">
-                <button type="button" class="tone-pill" data-tone="counseling" id="btnToneCounseling">Pastoral Conversations (20+ yrs)</button>
-                <button type="button" class="tone-pill active" data-tone="classic" id="btnToneClassic">Classic Self-Irony</button>
-                <button type="button" class="tone-pill" data-tone="standup" id="btnToneStandup">Theological Wit</button>
-              </div>
-              <button type="button" class="quota-pill" id="chatQuotaPill" data-jump="supporter"></button>
-            </div>
-  
-            <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
-  
-            <div class="chips-bar" id="starterChips"></div>
-  
-            <div id="chatConsentGate" style="background:var(--surface-2, #f5efe6);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:0 0 8px;font-size:0.78rem;line-height:1.45;color:var(--muted);">
-              <label for="chatArt9Consent" style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;margin:0;">
-                <input type="checkbox" id="chatArt9Consent" style="width:16px;height:16px;min-width:16px;margin-top:2px;" />
-                <span>This retired chat interface is disabled. To start a conversation, use the private message form above. Constantin will reply personally by email. <a href="./privacy.html" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;font-weight:600;">Privacy Policy</a></span>
-              </label>
-              <div id="chatConsentWarn" style="color:#b42318;font-weight:600;margin-top:4px;display:none;">Please confirm you are 16+ and tick the Art. 9 GDPR consent box before sending your first message.</div>
-            </div>
-  
-            <form class="chat-composer" id="chatForm">
-              <input type="text" class="chat-input" id="chatInput" autocomplete="off" placeholder="Ask anything..." />
-              <button type="submit" class="send-btn" id="sendBtn" aria-label="Send">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-              </button>
-            </form>
-            <div id="chatSafetyNotice" style="font-size:0.75rem;color:var(--muted);text-align:center;padding:6px 10px 2px;line-height:1.45;">
-              This is a personal message form, not an emergency service. For urgent help: <a href="tel:988" style="color:inherit;text-decoration:underline;font-weight:700;">988 (US/CA)</a> · <a href="tel:112" style="color:inherit;text-decoration:underline;font-weight:700;">112 (EU/RO)</a> · <a href="tel:08001110111" style="color:inherit;text-decoration:underline;font-weight:700;">0800 111 0 111 (DE)</a>
-            </div>
           </div>
         </div>
       </section>
@@ -1165,46 +1131,6 @@
             </p>
           </div>
 
-          <!-- Currency & Billing Cycle Switcher (Hidden in Local-Only Mode) -->
-          <div class="web-only-billing" id="supporterCurrencyBar" hidden style="display:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
-            <div class="currency-switch" role="group" aria-label="Currency">
-              <button type="button" class="curr-btn active" data-curr="USD">🇺🇸 USD ($)</button>
-            </div>
-            <div class="billing-cycle-switch" role="group" aria-label="Billing interval">
-              <button type="button" class="cycle-btn active" data-cycle="annual" data-t="appExtra.cycleAnnual">Free</button>
-            </div>
-            <div id="supporterActivePill" class="eyebrow" style="display:none;background:var(--sage-soft);color:var(--sage);">✓ Active Subscription</div>
-          </div>
-
-          <div class="grid-2 web-only-billing" id="supporterPricingGrid" hidden style="display:none;align-items:stretch;">
-            <div class="card card-cream">
-              <h3 id="freeTierTitle">Open Community</h3>
-              <div class="price-big" id="freeTierPrice">Free</div>
-              <div id="freeTierCadence" style="font-size:0.82rem;color:var(--muted);font-weight:600;">Free forever · Zero ads</div>
-              <ul class="check-list" id="freeTierList">
-                <li>Constantin's daily reflection &amp; verse of the day</li>
-                <li>Full library of Bible, Doctrines, Taboo Q&amp;As &amp; Quizzes</li>
-                <li>Planuri ghidate &amp; Jurnal spiritual privat</li>
-                <li>Private messages to Constantin, with personal replies</li>
-              </ul>
-            </div>
-
-            <div class="price-card-featured">
-              <span class="eyebrow eyebrow-dark" id="proTierBadge">FAIR &amp; HONEST · ZERO TRAPS</span>
-              <h3 id="proTierTitle" style="color:#fff;margin-top:10px;">LET'S TALK ABOUT THE SOUL Supporter</h3>
-              <div class="price-big" id="proPriceBig">Free</div>
-              <div id="proPriceSub" style="font-size:0.84rem;color:rgba(255,255,255,0.78);">Free · No subscriptions</div>
-              <ul class="check-list" id="proTierList">
-                <li>Personal correspondence and editorial reflections</li>
-                <li>All modes: Pastoral Conversations (20+ yrs), Warm Irony &amp; Theological Wit</li>
-                <li>Full access to all guided plans and daily reflections</li>
-                <li>Supports this personal conversation space and keeps it open to everyone</li>
-              </ul>
-              <button type="button" class="btn btn-gold" id="btnSubscribeNow" style="width:100%;padding:13px;">Free</button>
-              <div class="status-note" id="subscribeStatus" style="color:var(--gold);"></div>
-            </div>
-          </div>
-
           <!-- Real Strengths of LET'S TALK ABOUT THE SOUL (Web Only) -->
           <div class="card web-only-billing" id="supporterSwitchCard">
             <span class="eyebrow" data-t="appExtra.swEyebrow">BUILT ON TRUST · ZERO LOCK-IN</span>
@@ -1235,24 +1161,9 @@
                     <td><strong data-t="appExtra.r4k">Doubt &amp; Church-Hurt</strong></td>
                     <td class="win" data-t="appExtra.r4u">✓ Zero-guilt M.A. context + warm humor</td>
                   </tr>
-                  <tr>
-                    <td><strong data-t="appExtra.r5k">Real Human Connection</strong></td>
-                    <td class="win" data-t="appExtra.r5u">✓ Live Zoom Circles + Real Community</td>
-                  </tr>
                 </tbody>
               </table>
             </div>
-          </div>
-
-          <!-- Access Code / Scholarship Card (Hidden in Local-Only Mode) -->
-          <div class="card web-only-billing" id="redeemCard" hidden style="display:none;">
-            <h3 id="redeemTitle" style="font-size:1.1rem;margin-bottom:6px;"></h3>
-            <p id="scholarshipNote" style="color:var(--muted);font-size:0.86rem;margin-bottom:12px;">Everything here is free. Message Constantin via What Remains Sacred if you have a free scholarship code, no questions asked.</p>
-            <form id="redeemForm" style="display:flex;gap:8px;flex-wrap:wrap;">
-              <input type="text" class="input" id="redeemCodeInput" style="flex:1;min-width:180px;" placeholder="Enter code..." />
-              <button type="submit" class="btn btn-dark" id="btnRedeemCode">Activate code</button>
-            </form>
-            <div class="status-note" id="redeemStatus"></div>
           </div>
 
           <!-- Install on Phone + Local Settings -->
@@ -1270,21 +1181,11 @@
 
             <div class="card">
               <h3 id="localSetTitle" style="font-size:1.1rem;margin-bottom:8px;">⚙️ Local preferences</h3>
-              <div class="field" id="legacyAiModeField" hidden>
-                <label for="aiModeSelect" id="lblAiMode">Response engine mode</label>
-                <select id="aiModeSelect">
-                  <option value="hybrid" id="aiOptHybrid">Hybrid (Constantin's Content + Live AI)</option>
-                  <option value="ai" id="aiOptAi">Live AI Priority (/api/chat)</option>
-                  <option value="offline" id="aiOptOffline">100% Offline Instant</option>
-                </select>
-              </div>
 
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-dark btn-sm" id="btnSaveSettings">Save</button>
                 <button type="button" class="btn btn-outline btn-sm" id="btnBackupExport">Backup (.json)</button>
                 <button type="button" class="btn btn-outline btn-sm" id="btnBackupImport">Import backup</button>
                 <input type="file" id="backupFileInput" accept="application/json" style="display:none;" />
-                <button type="button" class="btn btn-danger btn-sm" id="btnClearChat">Clear chat history</button>
                 <button type="button" class="btn btn-outline btn-sm" id="btnResetAllData">Erase all local data</button>
               </div>
               <div class="status-note" id="settingsStatus"></div>

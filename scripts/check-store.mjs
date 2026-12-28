@@ -64,7 +64,7 @@ const mobApp = fs.readFileSync(path.join(ROOT, "mobile/js/app.js"), "utf8");
 if (!mobHtml.includes("Content-Security-Policy")) fail("mobile/index.html missing CSP");
 if (!mobHtml.includes("frame-src 'self'")) fail("mobile/index.html CSP missing frame-src 'self' for in-app legal viewer");
 if (!mobApp.includes("isNative()")) fail("mobile/js/app.js missing isNative() store compliance check");
-if (!mobApp.includes('data-act="deleteCloud"')) fail("mobile/js/app.js missing in-app cloud data deletion");
+if (!mobApp.includes('data-act="reset"')) fail("mobile/js/app.js missing in-app data deletion");
 if (!mobApp.includes('data-u="privacy.html"') || !mobApp.includes('data-u="terms.html"')) fail("mobile/js/app.js missing Privacy/Terms links");
 if (!mobApp.includes("<iframe")) fail("mobile/js/app.js should open local legal pages in-app (WKWebView safe)");
 if (!mobApp.includes("exitApp")) fail("mobile/js/app.js should handle Android root backButton cleanly");

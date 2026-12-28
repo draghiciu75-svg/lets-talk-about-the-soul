@@ -32,25 +32,9 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Syntax check JS modules
         run: |
-          node --check lib/common.mjs
-          node --check lib/safety.mjs
-          node --check netlify/functions/status.mjs
-          node --check netlify/functions/chat.mjs
-          node --check netlify/functions/checkout.mjs
-          node --check netlify/functions/claim.mjs
-          node --check netlify/functions/login-request.mjs
-          node --check netlify/functions/login-verify.mjs
-          node --check netlify/functions/metrics.mjs
-          node --check netlify/functions/portal.mjs
-          node --check netlify/functions/restore.mjs
-          node --check netlify/functions/sync.mjs
-          node --check netlify/functions/webhook.mjs
           node --check scripts/check-launch.mjs
-          node --check public/app.js
-          node --check public/dashboard-data.js
           node --check public/bible-data.js
           node --check public/bible-books.js
-          node --check public/visuals.js
           node --check www/app.js
           node --check www/bible.js
           node --check www/content.js
@@ -60,7 +44,6 @@ jobs:
           node --check www/editorial-data.js
           node --check www/editorial-render.js
           node --check www/sw.js
-          node --check public/sw.js
           node --check mobile/sw.js
           node --check mobile/js/app.js
           node --check mobile/js/i18n.js
@@ -70,13 +53,13 @@ jobs:
         run: npm run sync:surfaces:check
       - name: Validate cloud-content.json
         run: npm run check:content
-      - name: Run backend test suite
+      - name: Run site tests
         run: npm test
       - name: Run launch readiness check
         run: npm run check:launch
 
   e2e:
-    name: Browser E2E (375 / 768 / 1024 / 1440px, Sync & Offline)
+    name: Browser E2E (375 / 768 / 1024 / 1440px, contact form)
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 15

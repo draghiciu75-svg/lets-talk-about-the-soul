@@ -246,6 +246,20 @@
     padding: 24px 18px 18px;
   }
 }
+/* In the app view the button must not cover the menus or the message form. */
+body.mode-app .daily-surprise-fab {
+  left: auto;
+  right: 18px;
+}
+body.mode-app:has(#view-chat.active) .daily-surprise-fab {
+  display: none;
+}
+@media (max-width: 960px) {
+  body.mode-app .daily-surprise-fab {
+    right: 12px;
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .daily-surprise-fab.is-unread::after,
   .ds-revealed,

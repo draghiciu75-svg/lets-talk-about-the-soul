@@ -203,7 +203,7 @@
         r4u: "✓ Context M.A. fără vinovăție + umor cald",
         r5k: "Conexiune umană reală",
         r5o: "Doar aplicație solo",
-        r5u: "✓ Cercuri live pe Zoom + Comunitate reală"
+        r5u: "✓ Mesaje personale + discuții 1-la-1 de 30 de minute"
       },
       dynamic: {
         typingPrompts: [
@@ -429,7 +429,7 @@
         r4u: "✓ Zero-guilt M.A. context + warm humor",
         r5k: "Real Human Connection",
         r5o: "Solo app only",
-        r5u: "✓ Live Zoom Circles + Real Community"
+        r5u: "✓ Personal messages + 30-minute 1-on-1 calls"
       },
       dynamic: {
         typingPrompts: [
@@ -656,7 +656,7 @@
         r4u: "✓ M.A.-Kontext ohne Schuld + Humor",
         r5k: "Echte menschliche Verbindung",
         r5o: "Nur Solo-App",
-        r5u: "✓ Live-Zoom-Runden + Echte Community"
+        r5u: "✓ Persönliche Nachrichten + 30-minütige 1-zu-1-Gespräche"
       },
       dynamic: {
         typingPrompts: [

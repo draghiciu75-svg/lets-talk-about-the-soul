@@ -4,12 +4,6 @@
   const FORMSPREE_ENDPOINT = "https://formspree.io/f/mrpkerqd";
   const escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  const TIERS = {
-    USD: {
-      annual: { price: "", period: "", note: "Private messages · personal email replies" }
-    }
-  };
-
   const LENS_DATA = {
     anxious: {
       ro: { tab: "Viața de zi cu zi", verse: "Ce lucru merită astăzi puțin mai multă atenție?", pills: ["Ce mă preocupă cu adevărat în ultima vreme?", "Cum fac loc pentru liniște într-o zi aglomerată?", "Ce perspectivă nouă m-ar putea ajuta?"] },
@@ -449,17 +443,8 @@
   const $ = (id) => document.getElementById(id);
   let ldLang = "en";
 
-  let ldCurr = (() => {
-    try {
-      const s = JSON.parse(localStorage.getItem("nybc_curr") || "null");
-      if (s && TIERS[s]) return s;
-    } catch (_) {}
-    return "USD";
-  })();
-
   let activeLens = "anxious";
   let carouselIdx = 0;
-  let activeCycle = "annual";
   let obTopic = "anxious";
   let obTone = "classic";
 
@@ -511,7 +496,6 @@
       cur.humor = obTone;
       localStorage.setItem("nybc_settings", JSON.stringify(cur));
       localStorage.setItem("nybc_lang", JSON.stringify(ldLang));
-      localStorage.setItem("nybc_curr", JSON.stringify(ldCurr));
     } catch (_) {}
 
     showMode("app");
@@ -528,7 +512,7 @@
     if (promptText) {
       const chatNav = document.querySelector('.side-nav-btn[data-tab="chat"]');
       if (chatNav) chatNav.click();
-      const inp = $("chatInput");
+      const inp = $("directContactMessage");
       if (inp) {
         inp.value = promptText;
         inp.focus();
@@ -1023,46 +1007,6 @@
     });
   }
 
-  function getLocalizedTier() {
-    const base = TIERS.USD.annual;
-    const full = getFullDict();
-    const pr = full && full.pricing;
-    if (!pr) return base;
-    return { price: base.price, period: pr.periodYear || base.period, note: pr.noteYear || base.note };
-  }
-
-  function renderPricing() {
-    const wk = getLocalizedTier("weekly");
-    const an = getLocalizedTier("annual");
-    const mo = getLocalizedTier("monthly");
-    if ($("ldWeeklyPrice")) $("ldWeeklyPrice").innerHTML = `${escHtml(wk.price)} <span style="font-size:0.9rem;font-weight:600;color:#6b7280;">${escHtml(wk.period)}</span>`;
-    if ($("ldWeeklyNote")) $("ldWeeklyNote").textContent = wk.note;
-    if ($("ldAnnualPrice")) $("ldAnnualPrice").innerHTML = `${escHtml(an.price)} <span style="font-size:0.9rem;font-weight:600;color:#6b7280;">${escHtml(an.period)}</span>`;
-    if ($("ldAnnualNote")) $("ldAnnualNote").textContent = an.note;
-    if ($("ldMonthlyPrice")) $("ldMonthlyPrice").innerHTML = `${escHtml(mo.price)} <span style="font-size:0.9rem;font-weight:600;color:#6b7280;">${escHtml(mo.period)}</span>`;
-    if ($("ldMonthlyNote")) $("ldMonthlyNote").textContent = mo.note;
-
-    document.querySelectorAll(".tbc-curr-btn").forEach((b) => {
-      const on = b.dataset.ldCurr === ldCurr;
-      b.classList.toggle("active", on);
-      b.setAttribute("aria-pressed", String(on));
-    });
-    updateInAppBillingDisplay();
-  }
-
-  function updateInAppBillingDisplay() {
-    const plan = getLocalizedTier(activeCycle);
-    if ($("proPriceBig")) $("proPriceBig").textContent = `${plan.price} ${plan.period}`;
-    if ($("proPriceSub")) $("proPriceSub").textContent = plan.note;
-    if ($("btnSubscribeNow")) {
-      const pfx = ldLang === "ro" ? "Începe cu" : ldLang === "de" ? "Starten mit" : "Start with";
-      $("btnSubscribeNow").textContent = `${pfx} ${plan.price} ${plan.period} →`;
-    }
-    if ($("sidePriceBadge")) $("sidePriceBadge").textContent = ldLang === "ro" ? "Gratuit" : ldLang === "de" ? "Kostenlos" : "Free";
-    if ($("mobNavSupporter")) $("mobNavSupporter").textContent = "About";
-    document.querySelectorAll(".cycle-btn").forEach((b) => b.classList.toggle("active", b.dataset.cycle === activeCycle));
-  }
-
   function applyCopy() {
     const t = UI_TBC[ldLang] || UI_TBC.ro;
     const full = getFullDict();
@@ -1158,7 +1102,6 @@
     renderCommunityQuestions();
     renderLenses();    renderCarousel();
     renderLenses();
-    renderPricing();
     renderDynamicExtras();
   }
 
@@ -1486,34 +1429,12 @@
       });
     });
 
-    document.querySelectorAll(".tbc-curr-btn").forEach((b) => {
-      b.addEventListener("click", () => {
-        ldCurr = b.dataset.ldCurr;
-        try { localStorage.setItem("nybc_curr", JSON.stringify(ldCurr)); } catch (_) {}
-        renderPricing();
-        const ab = document.querySelector(`.curr-btn[data-curr="${ldCurr}"]`);
-        if (ab) ab.click();
-      });
-    });
-
     document.querySelectorAll(".lang-btn[data-lang]").forEach((b) => {
       b.addEventListener("click", () => {
         if (b.dataset.lang && b.dataset.lang !== ldLang) {
           ldLang = b.dataset.lang;
           applyCopy();
         }
-      });
-    });
-
-    document.querySelectorAll(".curr-btn").forEach((b) => {
-      b.addEventListener("click", () => setTimeout(() => { ldCurr = b.dataset.curr || ldCurr; renderPricing(); }, 20));
-    });
-
-    document.querySelectorAll(".cycle-btn").forEach((b) => {
-      b.addEventListener("click", () => {
-        activeCycle = b.dataset.cycle || "annual";
-        try { localStorage.setItem("nybc_cycle", activeCycle); } catch (_) {}
-        updateInAppBillingDisplay();
       });
     });
 
@@ -1527,15 +1448,6 @@
 
     document.querySelectorAll("[data-ask-prompt]").forEach((b) => {
       b.addEventListener("click", () => enterAppWithPrompt(b.dataset.askPrompt, ""));
-    });
-
-    document.querySelectorAll("[data-pick-tier]").forEach((b) => {
-      b.addEventListener("click", () => {
-        activeCycle = b.dataset.pickTier || "annual";
-        try { localStorage.setItem("nybc_cycle", activeCycle); } catch (_) {}
-        updateInAppBillingDisplay();
-        enterAppWithPrompt("", "supporter");
-      });
     });
 
     if ($("btnViewLanding")) {

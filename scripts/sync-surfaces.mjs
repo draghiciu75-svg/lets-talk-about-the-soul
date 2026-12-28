@@ -2,7 +2,7 @@
 /**
  * Single Source of Truth synchronizer for Let’s Talk About the Soul.
  * Keeps shared brand tokens, self-hosted fonts, and content in lockstep across
- * public/ (Netlify PWA), www/ (GitHub Pages landing + web), and mobile/ (Capacitor).
+ * www/ (GitHub Pages landing + web), and mobile/ (Capacitor).
  *
  * Usage:
  *   node scripts/sync-surfaces.mjs          # syncs all canonical assets to target surfaces
@@ -48,16 +48,14 @@ function syncBinary(srcRel, destRel) {
   }
 }
 
-// 1. Canonical brand tokens: shared/brand-tokens.css -> public/, www/, mobile/css/
+// 1. Canonical brand tokens: shared/brand-tokens.css -> www/, mobile/css/
 const tokenTemplate = fs.readFileSync(path.join(ROOT, "shared/brand-tokens.css"), "utf8");
-syncText("public/brand-tokens.css", tokenTemplate.replaceAll("__FONT_BASE__", "./fonts"), "shared/brand-tokens.css");
 syncText("www/brand-tokens.css", tokenTemplate.replaceAll("__FONT_BASE__", "./fonts"), "shared/brand-tokens.css");
 syncText("mobile/css/brand-tokens.css", tokenTemplate.replaceAll("__FONT_BASE__", "../fonts"), "shared/brand-tokens.css");
 
-// 2. Canonical self-hosted fonts: mobile/fonts/*.woff2 -> public/fonts/, www/fonts/
+// 2. Canonical self-hosted fonts: mobile/fonts/*.woff2 -> www/fonts/
 const fontsDir = path.join(ROOT, "mobile/fonts");
 for (const file of fs.readdirSync(fontsDir).filter((f) => f.endsWith(".woff2")).sort()) {
-  syncBinary(`mobile/fonts/${file}`, `public/fonts/${file}`);
   syncBinary(`mobile/fonts/${file}`, `www/fonts/${file}`);
 }
 
@@ -65,14 +63,12 @@ for (const file of fs.readdirSync(fontsDir).filter((f) => f.endsWith(".woff2")).
 const wwwContent = fs.readFileSync(path.join(ROOT, "www/content.js"), "utf8");
 syncText("mobile/js/content.js", wwwContent, "www/content.js");
 
-// 4. Canonical unified GDPR privacy policy & terms: shared/*.html -> public/, www/, mobile/
+// 4. Canonical unified GDPR privacy policy & terms: shared/*.html -> www/, mobile/
 const privacyHtml = fs.readFileSync(path.join(ROOT, "shared/privacy.html"), "utf8");
-syncText("public/privacy.html", privacyHtml, "shared/privacy.html");
 syncText("www/privacy.html", privacyHtml, "shared/privacy.html");
 syncText("mobile/privacy.html", privacyHtml, "shared/privacy.html");
 
 const termsHtml = fs.readFileSync(path.join(ROOT, "shared/terms.html"), "utf8");
-syncText("public/terms.html", termsHtml, "shared/terms.html");
 syncText("www/terms.html", termsHtml, "shared/terms.html");
 syncText("mobile/terms.html", termsHtml, "shared/terms.html");
 
@@ -81,7 +77,7 @@ if (CHECK) {
     console.error(`\nSurface sync check failed: ${drifted} file(s) drifted.`);
     process.exit(1);
   }
-  console.log("  [PASS] All shared brand tokens, fonts & content are in sync across public/, www/, and mobile/.");
+  console.log("  [PASS] All shared brand tokens, fonts & content are in sync across www/ and mobile/.");
 } else {
   console.log("Surface sync complete.");
 }

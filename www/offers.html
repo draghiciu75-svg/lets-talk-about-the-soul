@@ -546,32 +546,6 @@
         ios: "",
         android: ""
       };
-      var API_BASE = "https://not-your-bible-chat.netlify.app";
-      var PAYMENTS_ACTIVE = false;
-      async function getApiHeaders() {
-        var tok = "";
-        try { tok = JSON.parse(localStorage.getItem("nybc_token") || '""') || ""; } catch (_) {}
-        if (!tok) {
-          try {
-            var sr = await fetch(API_BASE + "/api/status");
-            if (sr.ok) {
-              var sd = await sr.json();
-              if (sd && sd.token) {
-                tok = sd.token;
-                try { localStorage.setItem("nybc_token", JSON.stringify(tok)); } catch (_) {}
-              }
-            }
-          } catch (_) {}
-        }
-        var h = { "content-type": "application/json" };
-        if (tok) h["x-nybc-token"] = tok;
-        return h;
-      }
-
-      var PRICES = {
-        USD: { a: ["", ""] }
-      };
-
       var I18N = {
         en: {
           navPlat: "Android & iPhone", navFaq: "FAQ", navOpen: "Open App →",
@@ -601,12 +575,10 @@
           fq3: "Does it work on iPhone, Android, and desktop?", fa3: "Yes — works instantly in any browser and installs right onto your Home Screen (PWA) like a native app, in English.",
           fq4: "Is this a substitute for therapy or medical care?", fa4: "No. Let's Talk About the Soul offers spiritual reflection and biblical context — never medical or psychiatric diagnosis. In crisis, call 988 (US/CA), 112 (EU), or visit findahelpline.com.",
           fHome: "Home", fApp: "Open App", fPrivacy: "Privacy", fTerms: "Terms",
-          redirecting: "Online payments are disabled in this free edition.", codeOk: "✓ Code activated! Opening the app…", codeBad: "Invalid or expired code."
         }
       };
 
       var lang = "en";
-      var curr = "USD";
       var deferredPrompt = null;
 
       function applyLang() {
@@ -617,14 +589,6 @@
           var k = el.getAttribute("data-i");
           if (d[k]) el.textContent = d[k];
         });
-        applyCurr("USD");
-      }
-
-      function applyCurr() {
-        curr = "USD";
-        var p = PRICES.USD;
-        var ann = document.getElementById("pAnnual");
-        if (ann) ann.innerHTML = p.a[0] + " <span>" + p.a[1] + "</span>";
       }
 
       if (STORE_URLS.ios) {
@@ -638,9 +602,6 @@
 
       document.querySelectorAll("[data-lang]").forEach(function (b) {
         b.addEventListener("click", function () { applyLang(b.getAttribute("data-lang")); });
-      });
-      document.querySelectorAll("[data-curr]").forEach(function (b) {
-        b.addEventListener("click", function () { applyCurr(b.getAttribute("data-curr")); });
       });
 
       var themeBtn = document.getElementById("themeBtn");
@@ -669,71 +630,6 @@
           return;
         }
         location.href = "./index.html?app=1";
-      });
-
-      document.querySelectorAll("[data-checkout]").forEach(function (btn) {
-        if (!PAYMENTS_ACTIVE) {
-          btn.removeAttribute("data-i");
-          btn.disabled = true;
-          btn.textContent = "Not active yet · Use Free Edition";
-          btn.style.opacity = "0.65";
-          btn.style.cursor = "not-allowed";
-        }
-        btn.addEventListener("click", async function () {
-          var st = document.getElementById("checkoutStatus");
-          if (!PAYMENTS_ACTIVE) {
-            st.textContent = "Paid plans are not active yet. Enjoy the 100% free local-only edition — no payment processor is currently enabled.";
-            return;
-          }
-          var interval = btn.getAttribute("data-checkout");
-          st.textContent = I18N[lang].redirecting;
-          btn.disabled = true;
-          try {
-            var plan = interval === "annual" ? "yearly" : interval;
-            var res = await fetch(API_BASE + "/api/checkout", {
-              method: "POST",
-              headers: await getApiHeaders(),
-              body: JSON.stringify({ plan: plan, lang: lang })
-            });
-            var data = await res.json().catch(function () { return {}; });
-            if (res.ok && data.url) {
-              location.href = data.url;
-              return;
-            }
-          } catch (_) {}
-          btn.disabled = false;
-          location.href = "./index.html?app=1#supporter";
-        });
-      });
-
-      if (!PAYMENTS_ACTIVE) {
-        var rBox = document.querySelector(".redeem-box");
-        if (rBox) rBox.style.display = "none";
-      }
-      document.getElementById("redeemForm")?.addEventListener("submit", async function (e) {
-        e.preventDefault();
-        var st = document.getElementById("checkoutStatus");
-        if (!PAYMENTS_ACTIVE) {
-          st.textContent = "This edition is already 100% free and local-only — no access code needed.";
-          return;
-        }
-        var code = document.getElementById("redeemInput").value.trim().toUpperCase();
-        if (!code) return;
-        try {
-          var res = await fetch(API_BASE + "/api/restore", {
-            method: "POST",
-            headers: await getApiHeaders(),
-            body: JSON.stringify({ code: code })
-          });
-          var data = await res.json().catch(function () { return {}; });
-          if (res.ok && data.premium) {
-            try { localStorage.setItem("nybc_supporter", JSON.stringify({ active: true, plan: "RESTORE", currency: curr })); } catch (_) {}
-            st.textContent = I18N[lang].codeOk;
-            setTimeout(function () { location.href = "./index.html?app=1"; }, 900);
-            return;
-          }
-        } catch (_) {}
-        st.textContent = I18N[lang].codeBad;
       });
 
       applyLang(lang);

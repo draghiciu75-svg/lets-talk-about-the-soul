@@ -2,11 +2,7 @@
 (() => {
 "use strict";
 
-const API = String(window.NYBC_API || "https://not-your-bible-chat.netlify.app").replace(/\/+$/, "");
-const LIVE_CLOUD_BACKEND_ENABLED = false;
-// Legacy server route /api/chat is retained for compatibility but this app never calls it; messages go to Constantin through Formspree.
 const SITE = "https://draghiciu75-svg.github.io/not-your-bible-chat-en";
-const FREE_DAILY = 5;
 const VERSION = "2.0.0";
 const KEY = "nybc_m2";
 
@@ -32,7 +28,6 @@ const ICONS = {
   compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
   journal: '<path d="M4 5a2 2 0 0 1 2-2h13v17H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
-  send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
   share: '<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
@@ -65,218 +60,9 @@ const defaults = { lang: "en", tone: "classic", theme: "auto", topics: [], onboa
 let S;
 try { S = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch (_) { S = { ...defaults }; }
 S.lang = "en";
-let syncPushTimer = null;
-let syncState = { status: S.cloudSyncPaused ? "paused" : "idle", lastAt: S.lastSyncAt || null };
-const makeMsgId = () => `m-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-
-function isLegacyId(id) {
-  return typeof id === "string" && (id.startsWith("m-leg-") || id.startsWith("legacy_"));
-}
-
-function mergeMobileChat(localList, remoteList, clearedAt = S.chatClearedAt || 0) {
-  const map = new Map();
-  let seq = 0;
-  const legLocal = new Map();
-  for (const m of localList || []) {
-    if (!m || m.err || !m.text) continue;
-    const ts = Number(m.ts) || (seq + 1);
-    if (clearedAt && ts <= clearedAt) continue;
-    const lk = `${m.role}|${String(m.text).trim()}`;
-    const occ = legLocal.get(lk) || 0;
-    legLocal.set(lk, occ + 1);
-    const id = m.id ? String(m.id) : `legacy_${m.role}_${occ}_${String(m.text).slice(0, 60)}`;
-    if (!map.has(id)) map.set(id, { ...m, id, ts, _seq: seq++ });
-  }
-  const legRemote = new Map();
-  for (const rm of remoteList || []) {
-    if (!rm || !rm.content) continue;
-    const ts = Number(rm.ts) || (seq + 1);
-    if (clearedAt && ts <= clearedAt) continue;
-    const lk = `${rm.role}|${String(rm.content).trim()}`;
-    const occ = legRemote.get(lk) || 0;
-    legRemote.set(lk, occ + 1);
-    const id = rm.id ? String(rm.id) : `legacy_${rm.role}_${occ}_${String(rm.content).slice(0, 60)}`;
-    if (!map.has(id)) {
-      map.set(id, { id, ts, role: rm.role, text: rm.content, ...(rm.crisis ? { crisis: true } : {}), _seq: seq++ });
-    }
-  }
-  const sorted = [...map.values()].sort((a, b) => (a.ts - b.ts) || (a._seq - b._seq)).map(({ _seq, ...m }) => m);
-  const out = [];
-  for (const m of sorted) {
-    const prev = out[out.length - 1];
-    if (
-      prev &&
-      prev.role === m.role &&
-      prev.text === m.text &&
-      (isLegacyId(prev.id) || isLegacyId(m.id)) &&
-      Math.abs((prev.ts || 0) - (m.ts || 0)) <= 2000
-    ) {
-      if (isLegacyId(prev.id) && !isLegacyId(m.id)) out[out.length - 1] = m;
-      continue;
-    }
-    out.push(m);
-  }
-  return out.slice(-60);
-}
-
-function trackMetric(event) {
-  try {
-    fetch(`${API}/api/metrics`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ event, client: "mobile" }),
-      keepalive: true,
-    }).catch(() => {});
-  } catch (_) {}
-}
-
-function applyRemoteSync(remote) {
-  if (!remote || typeof remote !== "object") return;
-  if (Array.isArray(remote.journal) && remote.journal.length) {
-    const map = new Map();
-    for (const n of S.notes) map.set(String(n.id), n);
-    for (const n of remote.journal) map.set(String(n.id), { id: n.id, ts: n.ts, text: n.text });
-    S.notes = [...map.values()].sort((a, b) => b.ts - a.ts).slice(0, 200);
-  }
-  if (Array.isArray(remote.visits)) S.visits = [...new Set([...S.visits, ...remote.visits])].sort().slice(-120);
-  if (remote.readDays && typeof remote.readDays === "object") S.read = { ...S.read, ...remote.readDays };
-  if (remote.planDone && typeof remote.planDone === "object") {
-    for (const [k, arr] of Object.entries(remote.planDone)) {
-      if (Array.isArray(arr)) S.plans[k] = [...new Set([...(S.plans[k] || []), ...arr])].sort((a, b) => a - b);
-    }
-  }
-  if (Number(remote.clearedAt) > (S.chatClearedAt || 0)) {
-    S.chatClearedAt = Number(remote.clearedAt);
-  }
-  if (Array.isArray(remote.history) || S.chatClearedAt) {
-    S.chat = mergeMobileChat(S.chat, Array.isArray(remote.history) ? remote.history : [], S.chatClearedAt || 0);
-  }
-  if (remote.updatedAt) {
-    syncState.lastAt = remote.updatedAt;
-    S.lastSyncAt = remote.updatedAt;
-  }
-  localStorage.setItem(KEY, JSON.stringify({ ...S, chat: S.chat.filter((m) => !m.err).slice(-60) }));
-  if ($("#tabbar")) renderAll();
-}
-
-function syncMsgCopy(reason) {
-  const map = {
-    ro: { ok: "✓ Sincronizat în cloud", offline: "Offline — conexiune indisponibilă", auth: "Reconectare Premium necesară", error: "Sincronizarea a eșuat — încearcă din nou", syncing: "Se sincronizează…", idle: "Nesincronizat încă", paused: "Cloud Sync oprit (doar local)" },
-    de: { ok: "✓ In der Cloud synchronisiert", offline: "Offline — keine Verbindung", auth: "Bitte Premium erneut verbinden", error: "Synchronisierung fehlgeschlagen", syncing: "Synchronisiere…", idle: "Noch nicht synchronisiert", paused: "Cloud-Sync pausiert (nur lokal)" },
-    en: { ok: "✓ Synced to cloud", offline: "Offline — connection unavailable", auth: "Reconnect Premium to sync", error: "Cloud sync failed — try again", syncing: "Syncing…", idle: "Not synced yet", paused: "Cloud Sync paused (local only)" },
-  };
-  return (map[S.lang] || map.en)[reason] || "";
-}
-
-let mobSyncEpoch = 0;
-
-async function pullCloudSync() {
-  if (!LIVE_CLOUD_BACKEND_ENABLED) return { ok: false, reason: "disabled" };
-  if (S.cloudSyncPaused) { syncState.status = "paused"; return { ok: false, reason: "paused" }; }
-  if (!S.supporter || !S.token) { syncState.status = "auth"; if ($("#tabbar") && cur === "me") renderMe(); return { ok: false, reason: "auth" }; }
-  if (!navigator.onLine) { syncState.status = "offline"; if ($("#tabbar") && cur === "me") renderMe(); return { ok: false, reason: "offline" }; }
-  const myEpoch = mobSyncEpoch;
-  syncState.status = "syncing";
-  if ($("#tabbar") && cur === "me") renderMe();
-  try {
-    const r = await fetch(`${API}/api/sync`, { headers: { "x-nybc-token": S.token } });
-    if (myEpoch !== mobSyncEpoch || S.cloudSyncPaused) return { ok: false, reason: "paused" };
-    if (r.status === 401 || r.status === 403) {
-      syncState.status = "auth";
-      if ($("#tabbar") && cur === "me") renderMe();
-      return { ok: false, reason: "auth" };
-    }
-    if (!r.ok) {
-      syncState.status = "error";
-      if ($("#tabbar") && cur === "me") renderMe();
-      return { ok: false, reason: "error" };
-    }
-    const d = await r.json();
-    if (myEpoch !== mobSyncEpoch || S.cloudSyncPaused) return { ok: false, reason: "paused" };
-    syncState.status = "ok";
-    syncState.lastAt = d?.data?.updatedAt || Date.now();
-    S.lastSyncAt = syncState.lastAt;
-    if (d?.data) applyRemoteSync(d.data);
-    else { localStorage.setItem(KEY, JSON.stringify({ ...S, chat: S.chat.filter((m) => !m.err).slice(-60) })); if ($("#tabbar") && cur === "me") renderMe(); }
-    return { ok: true, reason: "ok" };
-  } catch (_) {
-    if (myEpoch !== mobSyncEpoch || S.cloudSyncPaused) return { ok: false, reason: "paused" };
-    syncState.status = navigator.onLine ? "error" : "offline";
-    if ($("#tabbar") && cur === "me") renderMe();
-    return { ok: false, reason: syncState.status };
-  }
-}
-
-async function pushCloudSync(explicitResume = false) {
-  if (!S.supporter || !S.token) { syncState.status = "auth"; return { ok: false, reason: "auth" }; }
-  if (S.cloudSyncPaused) {
-    if (!explicitResume) { syncState.status = "paused"; return { ok: false, reason: "paused" }; }
-    S.cloudSyncPaused = false;
-  }
-  if (!navigator.onLine) { syncState.status = "offline"; if ($("#tabbar") && cur === "me") renderMe(); return { ok: false, reason: "offline" }; }
-  const myEpoch = mobSyncEpoch;
-  const startedAt = Date.now();
-  syncState.status = "syncing";
-  if ($("#tabbar") && cur === "me") renderMe();
-  try {
-    const payload = {
-      history: S.chat.filter((m) => !m.err && m.text).slice(-40).map((m, i) => ({
-        id: m.id || makeMsgId(),
-        ts: Number(m.ts) || (Date.now() + i),
-        role: m.role,
-        content: m.text,
-        ...(m.crisis ? { crisis: true } : {}),
-      })),
-      clearedAt: Number(S.chatClearedAt) || 0,
-      journal: S.notes.slice(0, 200).map((n) => ({ id: String(n.id), ts: n.ts, updatedAt: n.updatedAt || n.ts, cat: "journal", text: n.text })),
-      visits: S.visits.slice(-120),
-      readDays: S.read,
-      planDone: S.plans,
-      clientSyncStartedAt: startedAt,
-    };
-    const r = await fetch(`${API}/api/sync`, { method: "POST", headers: await apiHeaders(), body: JSON.stringify(payload) });
-    if (myEpoch !== mobSyncEpoch || S.cloudSyncPaused) return { ok: false, reason: "paused" };
-    if (r.status === 409) {
-      S.cloudSyncPaused = true;
-      syncState = { status: "paused", lastAt: null };
-      if ($("#tabbar") && cur === "me") renderMe();
-      return { ok: false, reason: "paused" };
-    }
-    if (r.status === 401 || r.status === 403) {
-      syncState.status = "auth";
-      if ($("#tabbar") && cur === "me") renderMe();
-      return { ok: false, reason: "auth" };
-    }
-    if (!r.ok) {
-      syncState.status = "error";
-      if ($("#tabbar") && cur === "me") renderMe();
-      return { ok: false, reason: "error" };
-    }
-    const d = await r.json().catch(() => ({}));
-    if (myEpoch !== mobSyncEpoch || S.cloudSyncPaused) return { ok: false, reason: "paused" };
-    syncState.status = "ok";
-    syncState.lastAt = d.updatedAt || Date.now();
-    S.lastSyncAt = syncState.lastAt;
-    if (d?.data) applyRemoteSync(d.data);
-    else { localStorage.setItem(KEY, JSON.stringify({ ...S, chat: S.chat.filter((m) => !m.err).slice(-60) })); if ($("#tabbar") && cur === "me") renderMe(); }
-    return { ok: true, reason: "ok" };
-  } catch (_) {
-    if (myEpoch !== mobSyncEpoch || S.cloudSyncPaused) return { ok: false, reason: "paused" };
-    syncState.status = navigator.onLine ? "error" : "offline";
-    if ($("#tabbar") && cur === "me") renderMe();
-    return { ok: false, reason: syncState.status };
-  }
-}
-
-function scheduleCloudSync() {
-  if (!S.supporter || !S.token || S.cloudSyncPaused) return;
-  clearTimeout(syncPushTimer);
-  syncPushTimer = setTimeout(() => { pushCloudSync(false); }, 1600);
-}
 
 const save = () => {
   try { localStorage.setItem(KEY, JSON.stringify({ ...S, chat: S.chat.filter((m) => !m.err).slice(-60) })); } catch (_) {}
-  scheduleCloudSync();
 };
 const t = () => window.T[S.lang] || window.T.en;
 const L = (o) => (o && (o[S.lang] || o.en || o.ro)) || {};
@@ -361,12 +147,6 @@ function speak(txt) {
   u.lang = { ro: "ro-RO", en: "en-US", de: "de-DE" }[S.lang]; u.rate = 0.95;
   speechSynthesis.speak(u);
 }
-const fmt = (s) => esc(s)
-  .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
-  .replace(/(^|[^*])\*([^*\n]+?)\*/g, "$1<em>$2</em>")
-  .replace(/https:\/\/findahelpline\.com\b[^\s<]*/g, '<a href="$&" target="_blank" rel="noopener noreferrer">findahelpline.com</a>')
-  .replace(/^&gt; ?(.+)$/gm, '<span class="scripture">$1</span>')
-  .replace(/\n*(<span class="scripture">.*?<\/span>)\n*/g, "$1");
 
 /* streak */
 function touchVisit() { const d = ymd(); if (!S.visits.includes(d)) S.visits.push(d); S.visits = S.visits.slice(-120); save(); }
@@ -413,44 +193,24 @@ function mount() {
           <input class="field" id="personalEmail" name="email" type="email" autocomplete="email" required placeholder="${esc(t().contactPhEmail)}">
           <label class="field-label" for="personalTopic">${esc(t().contactLblTopic)}</label>
           <select class="field" id="personalTopic" name="topic">
-            <option value="Personal message">Personal message</option>
-            <option value="Question">Question</option>
-            <option value="Request for a conversation">Request for a conversation</option>
-            <option value="Feedback or idea">Feedback or idea</option>
+            <option value="Message or question">A message or question</option>
+            <option value="30-minute 1-on-1 call">A 30-minute 1-on-1 call</option>
           </select>
           <label class="field-label" for="personalMessage">${esc(t().contactLblMsg)}</label>
           <textarea class="field" id="personalMessage" name="message" rows="6" maxlength="5000" required placeholder="${esc(t().contactPhMsg)}"></textarea>
           <label style="display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.5;color:var(--muted);margin:14px 0;">
             <input id="personalConsent" name="gdpr_consent" type="checkbox" required style="width:18px;height:18px;flex:0 0 18px;margin-top:1px;">
-            <span>${S.lang === "ro" ? "Confirm că am cel puțin 16 ani și îmi dau acordul explicit ca Constantin să primească și să prelucreze acest mesaj, inclusiv eventuale informații religioase sau spirituale, pentru a-mi răspunde." : S.lang === "de" ? "Ich bestätige, dass ich mindestens 16 Jahre alt bin und ausdrücklich einwillige, dass Constantin diese Nachricht einschließlich freiwillig mitgeteilter religiöser oder spiritueller Angaben erhält und verarbeitet, um mir zu antworten." : "I am at least 16 years old and explicitly consent to Constantin receiving and processing this message, including any religious or spiritual information I choose to share, so he can reply."} <a href="privacy.html">${esc(t().privacy)}</a>.</span>
+            <span>${S.lang === "ro" ? "Confirm că am cel puțin 16 ani (sub 18 ani, cu acordul unui părinte sau tutore) și îmi dau acordul explicit ca Constantin să primească și să prelucreze acest mesaj, inclusiv eventuale informații religioase sau spirituale, pentru a-mi răspunde." : S.lang === "de" ? "Ich bestätige, dass ich mindestens 16 Jahre alt bin und ausdrücklich einwillige, dass Constantin diese Nachricht einschließlich freiwillig mitgeteilter religiöser oder spiritueller Angaben erhält und verarbeitet, um mir zu antworten." : "I am at least 16 years old and explicitly consent to Constantin receiving and processing this message, including any religious or spiritual information I choose to share, so he can reply."} <a href="privacy.html">${esc(t().privacy)}</a>.</span>
           </label>
           <button class="btn primary block" id="personalSend" type="submit">${esc(t().contactBtnSend)}</button>
           <p id="personalStatus" class="muted" role="status" aria-live="polite" style="min-height:22px;margin-top:10px;"></p>
         </form>
-      </div>
-      <div id="legacyAiChat" hidden aria-hidden="true" style="display:none!important">
-        <header class="chat-head">
-          <img class="avatar" src="img/ziegler.jpg" alt="" width="44" height="44">
-          <div class="who"><b id="chName"></b><span id="chStatus"></span></div>
-          <button class="icon-btn" data-act="toneSheet" aria-label="Tone">${ic("sliders")}</button>
-          <button class="icon-btn" data-act="newChat" aria-label="New chat">${ic("plus")}</button>
-        </header>
-        <div class="msgs" id="msgs"></div>
-        <div class="composer">
-          <div class="quota" id="quota"></div>
-          <div class="cwrap"><textarea id="cin" rows="1" maxlength="2000" enterkeyhint="send" autocomplete="off"></textarea>
-            <button class="send" id="send" data-act="send" aria-label="Send" disabled>${ic("send")}</button></div>
-          <div class="disc" id="disc"></div>
-        </div>
       </div>
     </section>
     <section class="screen" data-s="explore" id="s-explore"></section>
     <section class="screen" data-s="journal" id="s-journal"></section>
     <section class="screen" data-s="me" id="s-me"></section>
     <nav class="tabbar" id="tabbar" role="tablist"></nav>`;
-  const cin = $("#cin"), send = $("#send");
-  cin.addEventListener("input", () => { cin.style.height = "auto"; cin.style.height = Math.min(cin.scrollHeight, 120) + "px"; send.disabled = !cin.value.trim(); });
-  cin.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !/Android|iPhone|iPad/i.test(navigator.userAgent)) { e.preventDefault(); sendMsg(); } });
   const personalForm = $("#personalContactForm");
   if (personalForm) personalForm.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -488,11 +248,9 @@ function go(tab) {
   cur = tab; buzz(6);
   $$(".screen").forEach((s) => s.classList.toggle("on", s.dataset.s === tab));
   paintTabs();
-  ({ home: renderHome, explore: renderExplore, journal: renderJournal, me: renderMe, chat: paintChat })[tab]?.();
-  if (tab === "chat") { scrollChat(); }
-  else $("#s-" + tab).scrollTop = 0;
+  ({ home: renderHome, explore: renderExplore, journal: renderJournal, me: renderMe })[tab]?.();
 }
-function renderAll() { paintTabs(); renderHome(); renderExplore(); renderJournal(); renderMe(); paintChat(); }
+function renderAll() { paintTabs(); renderHome(); renderExplore(); renderJournal(); renderMe(); }
 
 /* ---------------- sheets ---------------- */
 let sheetOpen = false;
@@ -569,150 +327,7 @@ function planCard(p) {
 }
 
 /* ---------------- CHAT ---------------- */
-let busy = false;
-let activeCtl = null;
-const serverSt = { loaded: false, plan: "free", limit: FREE_DAILY, remaining: FREE_DAILY, periodEnd: null, resetAt: null, hasCloudData: false, cloudRetentionUntil: null };
-let statusPromise = null;
-const usageToday = () => (S.usage.d === ymd() ? S.usage.n : 0);
-const remainingToday = () => (serverSt.loaded ? Math.max(0, serverSt.remaining) : Math.max(0, FREE_DAILY - usageToday()));
-const canAsk = () => (serverSt.loaded ? serverSt.remaining > 0 : (S.supporter || usageToday() < FREE_DAILY));
-const bump = () => { if (S.supporter) return; S.usage = { d: ymd(), n: usageToday() + 1 }; };
 
-async function syncStatus(forceNew = false) {
-  if (!LIVE_CLOUD_BACKEND_ENABLED) return null;
-  if (statusPromise && !forceNew) return statusPromise;
-  statusPromise = (async () => {
-    try {
-      const headers = {};
-      if (S.token && !forceNew) headers["x-nybc-token"] = S.token;
-      const r = await fetch(`${API}/api/status`, { headers });
-      if (!r.ok) return null;
-      const d = await r.json();
-      if (d.token) S.token = d.token;
-      serverSt.loaded = true;
-      serverSt.plan = d.plan || "free";
-      serverSt.limit = Number.isFinite(d.limit) ? d.limit : FREE_DAILY;
-      serverSt.remaining = Number.isFinite(d.remaining) ? d.remaining : FREE_DAILY;
-      serverSt.periodEnd = d.periodEnd || null;
-      serverSt.resetAt = d.resetAt || null;
-      serverSt.hasCloudData = Boolean(d.hasCloudData);
-      serverSt.cloudRetentionUntil = d.cloudRetentionUntil || null;
-      S.supporter = serverSt.plan === "premium";
-      save();
-      if (S.supporter && !S.cloudSyncPaused) pullCloudSync();
-      if ($("#tabbar")) { paintChat(); if (cur === "me") renderMe(); }
-      return d;
-    } catch (_) {
-      return null;
-    } finally {
-      statusPromise = null;
-    }
-  })();
-  return statusPromise;
-}
-
-async function apiHeaders() {
-  if (!S.token) await syncStatus();
-  const h = { "content-type": "application/json" };
-  if (S.token) h["x-nybc-token"] = S.token;
-  return h;
-}
-
-function crisisText() {
-  return ({
-    ro: "Îmi pare sincer rău că treci prin asta. Nu ești singur și meriți sprijin uman real chiar acum.\n\n• România și UE: 112 (urgențe) sau TelVerde Antisuicid 0800 801 200 (apel gratuit)\n• SUA și Canada: 988 (24/7)\n• Germania: TelefonSeelsorge 0800 111 0 111 (gratuit, 24/7)\n• Internațional: https://findahelpline.com\n\nTe rog sună una dintre aceste linii sau scrie unui om de încredere chiar acum.",
-    de: "Es tut mir sehr leid, dass du so etwas Schweres durchmachst. Du bist nicht allein. Bitte wende dich jetzt an echte menschliche Hilfe:\n\n• Deutschland: TelefonSeelsorge 0800 111 0 111 (kostenlos, 24/7)\n• EU / Notfall: 112\n• USA und Kanada: 988 (24/7)\n• Weltweit: https://findahelpline.com\n\nBitte ruf jetzt dort an oder kontaktiere jemanden, dem du vertraust.",
-    en: "I'm deeply sorry you're carrying this right now. You are not alone, and you deserve real human care immediately.\n\n• US & Canada: call or text 988 (24/7)\n• EU & Romania: 112 (emergency) or 0800 801 200\n• Germany: TelefonSeelsorge 0800 111 0 111 (24/7)\n• Worldwide: https://findahelpline.com\n\nPlease reach out to one of these lines or someone you trust right now.",
-  })[S.lang];
-}
-const HARMLESS_IDIOMS = [
-  /\b(ma omor|mor|murit|mori)\s+de\s+ras\b/g,
-  /\b(omor|omoara)\s+timpul\b/g,
-  /\b(dying|die|died)\s+(of\s+laughter|laughing)\b/g,
-  /\b(kill|killing)\s+time\b/g,
-  /\b(lache?\s+mich\s+tot|tot\s*lachen|zum\s+sterben\s+schon)\b/g,
-];
-const EXPLICIT_CRISIS = [
-  /\b(kill myself|killing myself|end my life|ending my life|end it all|take my own life|hurt myself|harm myself|self[- ]?harm|cut myself|cutting myself)\b/,
-  /\b(want to die|wanna die|want to disappear|wanna disappear|wish i (was|were) dead|wish i('?d| had| was| were) never been born|wish i was never born|better off dead|no reason to live|nothing( left)? to live for|not worth living|done with life|done living)\b/,
-  /\bi\s+(don'?t|do not|no longer)\s+want\s+to\s+(live|be here|be alive|exist|wake up|go on)\b/,
-  /\bi\s+can'?t\s+(take (this|it) anymore|do this anymore|live like this|keep going)\b/,
-  /\bi\s+can'?t\s+go\s+on(?:\s+(?:anymore|like this|living))?(?=\s*[.!?,;:]|\s*$)/,
-  /\b(i am|i'?m|i feel|feeling|having)\s+(suicidal|thoughts of suicide|suicidal thoughts)\b/,
-  /\b(i'?m|i am|been)?\s*(thinking (of|about)|planning to|going to)\s+(commit(ting)? suicide|suicide|kill myself|end(ing)? my life)\b/,
-  /\b(sa ma omor|ma omor|vreau sa mor|as vrea sa mor|sa ma sinucid|ma sinucid|mi-as lua viata|imi iau viata|sa-mi iau viata|imi pun capat( zilelor)?|sa ma ranesc|ma tai|automutil[a-z]*)\b/,
-  /\b(vreau sa dispar|as vrea sa dispar|as vrea sa nu ma fi nascut|mai bine nu ma nasteam|m-am saturat de viata)\b/,
-  /\b(nu mai vreau|nu vreau)\s+sa\s+(traiesc|fiu aici|exist|ma mai trezesc|continui)\b/,
-  /\bnu mai pot\s+(rezista|merge mai departe|suporta viata|sa traiesc)\b/,
-  /\bnu mai pot\s+continua(?:\s+(?:asa|sa traiesc))?(?=\s*[.!?,;:]|\s*$)/,
-  /\b(nu mai are rost sa traiesc|mai bine (as fi mort|daca nu as mai fi|sa mor)|ganduri (de sinucidere|suicidare|suicidale)|vreau sa termin cu viata|vreau sa dispar de pe pamant)\b/,
-  /\b(mich umbringen|bringe mich um|bring mich um|will sterben|mochte sterben|mir das leben nehmen|nehme mir das leben|mich selbst verletzen|selbstverletz[a-z]*|ritzen)\b/,
-  /\b(ich\s+)?(will|mochte|kann)\s+nicht\s+mehr\s+(leben|hier sein|da sein|existieren|weiterleben|weiter)\b/,
-  /\b(ich\s+)?(will\s+(einfach\s+)?verschwinden|wunschte\s*,?\s*ich\s+ware\s+nie\s+geboren|bin\s+des\s+lebens\s+mude)\b/,
-  /\b(ich\s+)?(kann einfach nicht mehr|halte es nicht mehr aus|bin suizidal|suizidgedanken|denke an suizid|an selbstmord denken|keinen grund mehr zu leben|besser tot|lebensmude)\b/,
-];
-const SUICIDE_WORD = /\b(suicid[a-z]*|sinucid[a-z]*|suizid[a-z]*|selbstmord[a-z]*)\b/;
-const FIRST_PERSON = /\b(i|i'm|im|i've|ive|me|myself|eu|ma|imi|mi-as|ich|mich|mir)\b/;
-const THIRD_PERSON_SUBJECT = /\b(my friend|a friend|someone|he|she|they|judas|saul|samson|ahithophel|prieten[a-z]*|cineva|el|ea|mein freund|eine freundin|jemand)\b/;
-function isCrisisLocal(txt) {
-  let clean = String(txt || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’‘`]/g, "'").toLowerCase().replace(/\s+/g, " ").trim();
-  if (!clean) return false;
-  for (const idiom of HARMLESS_IDIOMS) clean = clean.replace(idiom, " ");
-  clean = clean.replace(/\s+/g, " ").trim();
-  if (!clean) return false;
-  if (EXPLICIT_CRISIS.some((re) => re.test(clean))) return true;
-  if (SUICIDE_WORD.test(clean)) {
-    const words = clean.split(/[^a-z0-9']+/).filter(Boolean);
-    if (words.length <= 2) return true;
-    if (words.length <= 3 && /\b(help|ajutor|hilfe|now|acum|jetzt|please|te rog|bitte)\b/.test(clean)) return true;
-    if (FIRST_PERSON.test(clean) && !THIRD_PERSON_SUBJECT.test(clean)) return true;
-  }
-  return false;
-}
-function crisisCallInfo() {
-  if (S.lang === "en") return { href: "988", label: "988" };
-  if (S.lang === "de") return { href: "08001110111", label: "0800 111 0 111" };
-  return { href: "0800801200", label: "0800 801 200 · 112" };
-}
-
-function suggestions() {
-  const picked = C.lenses.filter((l) => S.topics.includes(l.id));
-  const pool = [...picked, ...C.lenses.filter((l) => !picked.includes(l))];
-  return pool.flatMap((l) => L(l).prompts || []).slice(0, 4);
-}
-function msgHTML(m, i) {
-  if (m.role === "user") return `<div class="m me"><div class="bub">${esc(m.text)}</div></div>`;
-  const X = t();
-  if (m.err) return `<div class="m bot"><div class="bub">${esc(m.text)}</div><div class="meta"><button data-act="retry" data-i="${i}">${ic("refresh", "xs")} ${esc(X.retry)}</button></div></div>`;
-  const call = crisisCallInfo();
-  return `<div class="m bot"><div class="bub">${fmt(m.text)}${m.crisis ? `<a class="btn gold sm block" style="margin-top:12px" href="tel:${call.href}">${ic("phone", "sm")} ${esc(X.crisisCall)} (${call.label})</a>` : ""}</div>
-    <div class="meta"><button data-act="copyMsg" data-i="${i}" aria-label="${esc(X.copy)}">${ic("copy", "xs")}</button><button data-act="speakMsg" data-i="${i}" aria-label="${esc(X.listen)}">${ic("volume", "xs")}</button><button data-act="shareMsg" data-i="${i}" aria-label="${esc(X.share)}">${ic("share", "xs")}</button><button data-act="saveMsg" data-i="${i}">${ic("journal", "xs")} ${esc(X.saveNote)}</button></div></div>`;
-}
-function paintChat() {
-  const X = t();
-  $("#chName").textContent = X.chatName; $("#chStatus").textContent = X.chatStatus;
-  $("#cin").placeholder = X.chatPlaceholder; $("#disc").textContent = X.disclaimer;
-  const sendBtn = $("#send");
-  if (sendBtn) {
-    sendBtn.classList.toggle("stop", busy);
-    sendBtn.innerHTML = busy ? ic("x") : ic("send");
-    sendBtn.disabled = !busy && !$("#cin")?.value.trim();
-  }
-  const q = $("#quota");
-  q.innerHTML = !S.supporter ? `<button class="pill gold" data-act="support">${ic("star", "xs")} ${esc(X.left(remainingToday()))}</button>` : "";
-  const box = $("#msgs");
-  if (!S.chat.length && !busy) {
-    box.innerHTML = `<div class="chat-empty"><img class="avatar" src="img/ziegler.jpg" alt="" width="84" height="84"><h2>${esc(X.chatEmptyT)}</h2><p>${esc(X.chatEmptyP)}</p>
-      <div class="suggest">${suggestions().map((s) => `<button data-act="ask" data-q="${esc(s)}">${ic("sparkle", "sm")}<span>${esc(s)}</span></button>`).join("")}</div></div>`;
-    return;
-  }
-  box.innerHTML = S.chat.map(msgHTML).join("") + (busy ? `<div class="m bot typing"><div class="bub"><i></i><i></i><i></i></div></div>` : "");
-}
-const scrollChat = () => requestAnimationFrame(() => { const b = $("#msgs"); b.scrollTo({ top: b.scrollHeight, behavior: "smooth" }); });
-function sendMsg() {
-  if (busy) { activeCtl?.abort(); return; }
-  const el = $("#cin"); const v = el.value; if (!v.trim()) return; el.value = ""; el.style.height = "auto"; $("#send").disabled = true; ask(v);
-}
 function ask(text) {
   const message = String(text || "").trim().slice(0, 2000);
   if (!message) return;
@@ -773,9 +388,7 @@ function paintQuiz() {
 function renderJournal() {
   const X = t(); const fmtD = (ts) => new Date(ts).toLocaleDateString(S.lang === "ro" ? "ro-RO" : S.lang === "de" ? "de-DE" : "en-US", { day: "numeric", month: "short", year: "numeric" });
   const notes = [...S.notes].sort((a, b) => b.ts - a.ts);
-  const subTxt = (S.supporter && !S.cloudSyncPaused)
-    ? (S.lang === "ro" ? "Privat · Sincronizat Cloud (Premium)" : S.lang === "de" ? "Privat · Cloud-Sync (Premium)" : "Private · Cloud Synced (Premium)")
-    : X.jSub;
+  const subTxt = X.jSub;
   $("#s-journal").innerHTML = `<div class="top"><div class="hello"><small>${esc(subTxt)}</small><h1>${esc(X.jTitle)}</h1></div>${notes.length ? `<button class="j-export" data-act="exportJournal">${esc(X.jExport)}</button>` : ""}</div>
     ${notes.length ? `<div class="stack">${notes.map((n) => `<button class="note-card" data-act="note" data-id="${n.id}"><div class="d"><span>${esc(fmtD(n.ts))}</span>${ic("pencil", "xs")}</div><p>${esc(n.text)}</p></button>`).join("")}</div>`
       : `<div class="empty"><div class="big">📖</div><h3 style="margin-bottom:6px;color:var(--ink)">${esc(X.jEmptyT)}</h3>${esc(X.jEmptyP)}</div>`}
@@ -791,48 +404,11 @@ function noteSheet(id, preset = "") {
 
 /* ---------------- ME ---------------- */
 const LANGS = [["ro", "Română", "🇷🇴"], ["en", "English", "🇬🇧"], ["de", "Deutsch", "🇩🇪"]];
-const toneName = (k) => t()[{ counseling: "toneCounseling", classic: "toneClassic", standup: "toneStandup" }[k]];
 function renderMe() {
-  const X = t(); const prem = S.supporter;
-  const loc = S.lang === "ro" ? "ro-RO" : S.lang === "de" ? "de-DE" : "en-US";
-  const until = serverSt.periodEnd ? new Date(serverSt.periodEnd).toLocaleDateString(loc, { day: "numeric", month: "short", year: "numeric" }) : "";
-  const portalLabel = S.lang === "ro" ? "Gestionează abonamentul" : S.lang === "de" ? "Abo verwalten" : "Manage subscription";
-  const lastSyncStr = syncState.lastAt
-    ? new Date(syncState.lastAt).toLocaleString(loc, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
-    : "";
-  const syncStatusText = S.cloudSyncPaused
-    ? syncMsgCopy("paused")
-    : syncState.status === "syncing"
-      ? syncMsgCopy("syncing")
-      : syncState.status === "offline"
-        ? syncMsgCopy("offline")
-        : syncState.status === "auth"
-          ? syncMsgCopy("auth")
-          : syncState.status === "error"
-            ? syncMsgCopy("error")
-            : lastSyncStr
-              ? `${S.lang === "ro" ? "Ultima sincronizare" : S.lang === "de" ? "Letzte Sync" : "Last synced"}: ${lastSyncStr}`
-              : syncMsgCopy("idle");
-  const syncBtnLbl = syncState.status === "syncing"
-    ? syncMsgCopy("syncing")
-    : (S.cloudSyncPaused ? (S.lang === "ro" ? "Reactivează Sync" : S.lang === "de" ? "Sync aktivieren" : "Re-enable Sync") : "Sync");
-  const premCard = `<div class="paywall" style="margin-bottom:20px">
-    <div class="eyebrow" style="color:var(--gold2)">${esc(X.premium)} · ${esc(X.active)}</div>
-    <h3>${esc(X.active)}</h3>
-    <div style="display:grid;gap:4px;opacity:.88;font-size:13px;margin:8px 0 14px">
-      ${until ? `<div>📅 ${esc(S.lang === "ro" ? "Perioadă până la" : S.lang === "de" ? "Laufzeit bis" : "Billing period until")}: <b>${esc(until)}</b></div>` : ""}
-      ${serverSt.loaded ? `<div>💬 ${esc(S.lang === "ro" ? "Mesaje azi" : S.lang === "de" ? "Nachrichten heute" : "Messages today")}: <b>${serverSt.remaining}/${serverSt.limit}</b></div>` : ""}
-      <div>☁️ ${esc(syncStatusText)}</div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      ${!isNative() ? `<button class="btn gold sm" data-act="portal">${esc(portalLabel)} ${ic("right", "xs")}</button>` : ""}
-      <button class="btn ghost sm" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22);color:#fff" data-act="syncNow" ${syncState.status === "syncing" ? "disabled" : ""}>${ic("refresh", "xs")} ${esc(syncBtnLbl)}</button>
-    </div></div>`;
+  const X = t();
   $("#s-me").innerHTML = `<div class="top"><div class="hello"><h1>${esc(X.meTitle)}</h1></div></div>
-    <div class="prof"><img class="avatar" src="img/ziegler.jpg" alt="" width="68" height="68"><div><h3 style="font-size:20px">Let’s Talk About the Soul</h3><div class="muted" style="font-size:13px;margin-bottom:6px">Constantin Ziegler · M.A. Theology</div><span class="pill ${prem ? "gold" : ""}">${ic(prem ? "star" : "heart", "xs")} ${esc(prem ? X.active : X.free)}</span></div></div>
-    ${prem ? premCard : `<button class="paywall" style="width:100%;text-align:left;margin-bottom:20px" data-act="support"><div class="eyebrow" style="color:var(--gold2)">${esc(isNative() ? X.support : X.premium)}</div><h3>${esc(isNative() ? X.supportP : X.premT)}</h3><span class="btn gold sm" style="margin-top:10px">${esc(isNative() ? X.redeem : X.subscribe)} ${ic("right", "xs")}</span></button>`}
-    <div class="group"><h4>${esc(X.tone)} · ${esc(X.theme)}</h4><div class="list">
-      <button class="setrow" data-act="toneSheet">${ic("sliders")}<span>${esc(X.tone)}</span><span class="v">${esc(toneName(S.tone))}</span></button>
+    <div class="prof"><img class="avatar" src="img/ziegler.jpg" alt="" width="68" height="68"><div><h3 style="font-size:20px">Let’s Talk About the Soul</h3><div class="muted" style="font-size:13px;margin-bottom:6px">Constantin Ziegler · M.A. Theology</div><span class="pill">${ic("heart", "xs")} ${esc(X.free)}</span></div></div>
+    <div class="group"><h4>${esc(X.theme)}</h4><div class="list">
       <div class="setrow" style="flex-direction:column;align-items:stretch;gap:10px"><span style="display:flex;gap:12px;align-items:center">${ic("sun")}${esc(X.theme)}</span><div class="seg" style="margin:0">${[["auto", "themeAuto"], ["light", "themeLight"], ["dark", "themeDark"]].map(([k, l]) => `<button class="${S.theme === k ? "on" : ""}" data-act="theme" data-v="${k}">${esc(X[l])}</button>`).join("")}</div></div>
     </div></div>
     <div class="group"><h4>${esc(X.about)}</h4><div class="list">
@@ -840,89 +416,12 @@ function renderMe() {
       <button class="setrow" data-act="help">${ic("phone")}<span>${esc(X.help)}</span>${ic("right", "sm")}</button>
       <button class="setrow" data-act="link" data-u="privacy.html">${ic("shield")}<span>${esc(X.privacy)}</span>${ic("right", "sm")}</button>
       <button class="setrow" data-act="link" data-u="terms.html">${ic("journal")}<span>${esc(X.terms)}</span>${ic("right", "sm")}</button>
-      ${(prem || serverSt.hasCloudData) ? `<button class="setrow" data-act="deleteCloud" style="color:var(--coral)">${ic("trash")}<span>${esc(S.lang === "ro" ? "Șterge cloud & oprește sync" : S.lang === "de" ? "Cloud löschen & Sync pausieren" : "Delete cloud & pause sync")}</span></button>` : ""}
       <button class="setrow" data-act="reset" style="color:var(--coral)">${ic("trash")}<span>${esc(X.reset)}</span></button>
     </div></div>
     <p class="muted" style="text-align:center;font-size:12px">${esc(X.version)} ${VERSION}</p>`;
 }
 
 /* ---------------- Support / Premium ---------------- */
-let planPick = "annual";
-function openSupport(limit = false) {
-  trackMetric("paywall_view");
-  const X = t(); const pr = window.PRICES[S.lang]; const web = !isNative();
-  const codeBlock = `<div style="margin-top:14px"><div class="muted" style="font-size:13px;margin-bottom:8px;color:rgba(255,255,255,.7)">${esc(X.redeem)}</div>
-    <div style="display:flex;gap:8px"><input id="codeIn" class="field" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);color:#fff;text-transform:uppercase" placeholder="${esc(X.code)}" autocapitalize="characters" autocomplete="off"><button class="btn gold" style="height:52px;padding:0 18px" data-act="redeem">${esc(X.activate)}</button></div><div id="codeMsg" style="font-size:13px;margin-top:8px;min-height:18px"></div></div>`;
-  sheet(`<div class="paywall">
-    <div class="eyebrow" style="color:var(--gold2)">${esc(web ? X.premium : X.support)}</div>
-    <h3>${esc(limit ? X.limitT : web ? X.premT : X.supportP)}</h3>
-    ${limit ? `<p style="opacity:.8;font-size:14.5px">${esc(X.limitP)}</p>` : ""}
-    ${web ? `<ul>${X.premB.map((b) => `<li>${ic("check", "sm")}<span>${esc(b)}</span></li>`).join("")}</ul>
-      <div class="plans">${[["annual", "yearly", X.trial]].map(([k, l, s]) => `<button class="plan ${planPick === k ? "on" : ""}" data-act="planPick" data-k="${k}"><span><b>${esc(X[l])}<span class="best">${esc(X.best)}</span></b>${s ? `<small>${esc(s)}</small>` : ""}</span><span class="pr">${esc(pr[k])}</span></button>`).join("")}</div>
-      <button class="btn gold block" data-act="checkout">${esc(X.subscribe)}</button><p style="text-align:center;font-size:12px;opacity:.65;margin-top:10px">${esc(X.sub7)}</p>` : `<ul style="margin-top:12px"><li>${ic("heart", "sm")}<span>${esc(X.premB[2])}</span></li></ul>`}
-    ${codeBlock}</div>`, "pw");
-}
-async function redeem() {
-  const X = t(); const code = ($("#codeIn").value || "").trim().toUpperCase(); const msg = $("#codeMsg"); if (!code) return;
-  let ok = false;
-  try {
-    const r = await fetch(`${API}/api/restore`, { method: "POST", headers: await apiHeaders(), body: JSON.stringify({ code }) });
-    const d = await r.json().catch(() => ({}));
-    ok = !!(r.ok && d.premium);
-  } catch (_) {}
-  if (ok) {
-    await syncStatus();
-    S.supporter = true; save();
-    trackMetric("restore_ok");
-    msg.style.color = "#8ff0b8"; msg.textContent = X.codeOk;
-    renderAll();
-    setTimeout(closeSheet, 1100);
-  } else {
-    msg.style.color = "#ffb4a4"; msg.textContent = X.codeBad;
-  }
-}
-async function openPortal() {
-  try {
-    const r = await fetch(`${API}/api/portal`, { method: "POST", headers: await apiHeaders(), body: "{}" });
-    const d = await r.json().catch(() => ({}));
-    if (r.ok && d.url) { location.href = d.url; return; }
-  } catch (_) {}
-  toast(t().err);
-}
-async function checkout() {
-  trackMetric("checkout_start");
-  const plan = planPick === "annual" ? "yearly" : planPick;
-  try {
-    const r = await fetch(`${API}/api/checkout`, { method: "POST", headers: await apiHeaders(), body: JSON.stringify({ plan, lang: S.lang }) });
-    if (r.status === 409) {
-      await syncStatus(); renderAll(); closeSheet(); toast(t().active); return;
-    }
-    const d = await r.json().catch(() => ({}));
-    if (r.ok && d.url) { location.href = d.url; return; }
-  } catch (_) {}
-  toast(t().err);
-}
-async function checkReturn() { // legacy Stripe return (disabled)
-  if (!LIVE_CLOUD_BACKEND_ENABLED) return;
-  const p = new URLSearchParams(location.search);
-  const sid = p.get("session_id");
-  if (!sid) return;
-  try {
-    const r = await fetch(`${API}/api/claim`, { method: "POST", headers: await apiHeaders(), body: JSON.stringify({ session_id: sid }) });
-    const d = await r.json().catch(() => ({}));
-    if (r.ok && d.ok) {
-      await syncStatus();
-      S.supporter = true; save();
-      trackMetric("premium_activated");
-      if ($("#tabbar")) {
-        renderAll();
-        const label = t().premActivated || t().codeOk;
-        toast(d.restoreCode ? `${label} · ${d.restoreCode}` : label);
-      }
-    }
-  } catch (_) {}
-  history.replaceState({}, "", location.pathname);
-}
 
 /* ---------------- sheets for content ---------------- */
 function moodSheet(id) {
@@ -967,10 +466,6 @@ function planDaySheet(id, i) {
     <div class="stack"><button class="btn primary block" data-act="ask" data-q="${esc(d.prompt || d.title)}" data-close="1">${ic("chat", "sm")} ${esc(X.reflect)}</button>
     <button class="btn ghost block" data-act="planMark" data-id="${esc(id)}" data-i="${i}">${ic("check", "sm")} ${esc(done ? X.todayDone : X.markDone)}</button></div>`);
 }
-function toneSheet() {
-  const X = t();
-  sheet(`<h2>${esc(X.tone)}</h2><div class="sub"></div><div class="stack">${[["counseling", "toneCounseling", "toneCounselingD", "🤍"], ["classic", "toneClassic", "toneClassicD", "☕"], ["standup", "toneStandup", "toneStandupD", "🎤"]].map(([k, a, b, e]) => `<button class="row" data-act="tone" data-v="${k}"><span class="ic" style="font-size:22px">${e}</span><span class="tx"><b>${esc(X[a])}</b><span>${esc(X[b])}</span></span>${S.tone === k ? ic("check") : ""}</button>`).join("")}</div>`);
-}
 function langSheet() {
   sheet(`<h2>${esc(t().language)}</h2><div class="sub"></div><div class="stack">${LANGS.map(([k, n, f]) => `<button class="row" data-act="lang" data-v="${k}"><span class="ic" style="font-size:22px">${f}</span><span class="tx"><b>${n}</b></span>${S.lang === k ? ic("check") : ""}</button>`).join("")}</div>`);
 }
@@ -983,14 +478,12 @@ function helpSheet() {
 /* ---------------- Onboarding (English-only: 3 steps) ---------------- */
 let onb = { step: 0 };
 function paintOnb() {
-  const X = t(); const el = $("#onb"); const N = 3;
+  const X = t(); const el = $("#onb"); const N = 2;
   const steps = `<div class="steps">${[...Array(N)].map((_, i) => `<i class="${i <= onb.step ? "d" : ""}"></i>`).join("")}</div>`;
   let body = "", cta = X.onbNext;
   if (onb.step === 0) {
     cta = X.onbStart;
     body = `<div class="welcome"><img class="avatar" src="img/ziegler.jpg" alt=""><h1>${esc(X.onbTitle)}</h1><p class="lead">${esc(X.onbLead)}</p></div>`;
-  } else if (onb.step === 1) {
-    body = `<h1>${esc(X.onbToneTitle)}</h1><p class="lead">${esc(X.onbToneLead)}</p>${[["counseling", "toneCounseling", "toneCounselingD", "🤍"], ["classic", "toneClassic", "toneClassicD", "☕"], ["standup", "toneStandup", "toneStandupD", "🎤"]].map(([k, a, b, e]) => `<button class="opt2 ${S.tone === k ? "on" : ""}" data-act="onbTone" data-v="${k}"><span class="em">${e}</span><span>${esc(X[a])}<small>${esc(X[b])}</small></span><span class="tick">${ic("check", "xs")}</span></button>`).join("")}`;
   } else {
     cta = X.onbDone;
     body = `<h1>${esc(X.onbTopicsTitle)}</h1><p class="lead">${esc(X.onbTopicsLead)}</p><div class="chips">${C.lenses.map((l) => `<button class="${S.topics.includes(l.id) ? "on" : ""}" data-act="onbTopic" data-v="${esc(l.id)}">${esc(L(l).label)}</button>`).join("")}</div>`;
@@ -1003,13 +496,6 @@ function finishOnb() { S.onboarded = true; save(); $("#onb").hidden = true; rend
 const acts = {
   tab: (b) => go(b.dataset.t),
   ask: (b) => { if (b.dataset.close) closeSheet(); ask(b.dataset.q); },
-  send: () => sendMsg(),
-  retry: (b) => { const i = +b.dataset.i; const m = S.chat[i]; S.chat.splice(i, 1); if (S.chat[i - 1]?.role === "user") S.chat.splice(i - 1, 1); ask(m.retry); },
-  newChat: () => { if (busy) return; S.chat = []; S.chatClearedAt = Date.now(); save(); paintChat(); },
-  copyMsg: (b) => copyText(S.chat[+b.dataset.i].text),
-  speakMsg: (b) => speak(S.chat[+b.dataset.i].text),
-  shareMsg: (b) => shareText(S.chat[+b.dataset.i].text),
-  saveMsg: (b) => { S.notes.push({ id: Date.now(), ts: Date.now(), text: S.chat[+b.dataset.i].text }); save(); renderJournal(); toast(t().saved); },
   speak: (b) => speak(b.dataset.q), share: (b) => shareText(b.dataset.q), copy: (b) => copyText(b.dataset.q),
   mood: (b) => moodSheet(b.dataset.id), lens: (b) => lensSheet(b.dataset.id), topic: (b) => topicSheet(b.dataset.id), qa: (b) => qaSheet(b.dataset.id), verse: (b) => verseSheet(b.dataset.id),
   daily: () => dailySheet(),
@@ -1047,7 +533,7 @@ const acts = {
   },
   closeSheet: () => closeSheet(),
   confirmYes: () => { const fn = pendingConfirm; pendingConfirm = null; if (fn) fn(); },
-  toneSheet: () => toneSheet(), langSheet: () => langSheet(), help: () => helpSheet(),
+  langSheet: () => langSheet(), help: () => helpSheet(),
   tone: (b) => { S.tone = b.dataset.v; save(); closeSheet(); renderMe(); },
   lang: (b) => { S.lang = b.dataset.v; save(); closeSheet(); renderAll(); },
   theme: (b) => { S.theme = b.dataset.v; save(); applyTheme(); renderMe(); },
@@ -1064,46 +550,15 @@ const acts = {
     }
     window.open(u, "_blank", "noopener,noreferrer");
   },
-  deleteCloud: () => {
-    const ttl = S.lang === "ro" ? "Ștergi datele din cloud?" : S.lang === "de" ? "Cloud-Daten löschen?" : "Delete cloud data?";
-    const body = S.lang === "ro" ? "Șterge definitiv copia sincronizată de pe server și oprește sincronizarea automată până o reactivezi manual." : S.lang === "de" ? "Löscht deine Cloud-Kopie dauerhaft und pausiert die automatische Synchronisierung bis zur Reaktivierung." : "Permanently erases your synced copy from our servers and pauses automatic Cloud Sync until you explicitly re-enable it.";
-    confirmSheet(ttl, body, t().jDelete, async () => {
-      closeSheet();
-      clearTimeout(syncPushTimer);
-      mobSyncEpoch++;
-      S.cloudSyncPaused = true;
-      localStorage.setItem(KEY, JSON.stringify({ ...S, chat: S.chat.filter((m) => !m.err).slice(-60) }));
-      try {
-        const r = await fetch(`${API}/api/sync`, { method: "DELETE", headers: await apiHeaders() });
-        if (r.ok) {
-          syncState = { status: "paused", lastAt: null };
-          S.lastSyncAt = null;
-          serverSt.hasCloudData = false;
-          localStorage.setItem(KEY, JSON.stringify({ ...S, chat: S.chat.filter((m) => !m.err).slice(-60) }));
-          renderAll();
-          toast(S.lang === "ro" ? "✓ Date șterse & sync oprit" : S.lang === "de" ? "✓ Cloud gelöscht & pausiert" : "✓ Cloud deleted & sync paused");
-        } else {
-          toast(syncMsgCopy(r.status === 401 || r.status === 403 ? "auth" : "error"));
-        }
-      } catch (_) {
-        toast(syncMsgCopy(navigator.onLine ? "error" : "offline"));
-      }
-    });
-  },
   reset: () => {
     confirmSheet(t().reset, t().resetQ, t().jDelete, () => {
       try { localStorage.removeItem(KEY); } catch (_) {}
       location.reload();
     });
   },
-  support: () => openSupport(), planPick: (b) => { planPick = b.dataset.k; openSupport(); }, redeem: () => redeem(), checkout: () => checkout(), portal: () => openPortal(), syncNow: async () => {
-    const res = await pushCloudSync(true);
-    toast(syncMsgCopy(res.ok ? "ok" : res.reason));
-    if (res.reason === "auth") openSupport();
-  },
-  onbLang: (b) => { S.lang = b.dataset.v; save(); paintOnb(); }, onbTone: (b) => { S.tone = b.dataset.v; save(); paintOnb(); },
+  onbLang: (b) => { S.lang = b.dataset.v; save(); paintOnb(); },
   onbTopic: (b) => { const v = b.dataset.v; S.topics = S.topics.includes(v) ? S.topics.filter((x) => x !== v) : [...S.topics, v]; save(); b.classList.toggle("on"); },
-  onbNext: () => { if (onb.step >= 2) return finishOnb(); onb.step++; paintOnb(); },
+  onbNext: () => { if (onb.step >= 1) return finishOnb(); onb.step++; paintOnb(); },
 };
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]"); if (!b) return;
@@ -1126,7 +581,7 @@ try {
 if (window.visualViewport) {
   const base = () => window.innerHeight; let full = base();
   const onVV = () => { const h = visualViewport.height; if (h > full) full = h; document.documentElement.style.setProperty("--vh", h + "px"); document.body.classList.toggle("kb", full - h > 140);
-    document.documentElement.classList.toggle("kb", full - h > 140); if (full - h > 140 && cur === "chat") scrollChat(); };
+    document.documentElement.classList.toggle("kb", full - h > 140); };
   visualViewport.addEventListener("resize", onVV);
 }
 
@@ -1139,7 +594,6 @@ function boot() {
   setTimeout(() => $("#splash").classList.add("out"), 750);
   if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !isNative()) navigator.serviceWorker.register("sw.js").catch(() => {});
   loadCloud();
-  syncStatus().then(() => checkReturn());
 }
 window.__nybc = { S, go, ask };
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();

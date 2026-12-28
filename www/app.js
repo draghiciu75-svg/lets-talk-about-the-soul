@@ -136,12 +136,6 @@
   };
   const ex = () => EXTRA_UI[lang] || EXTRA_UI.ro;
 
-  const FREE_DAILY_AI_LIMIT = 5;
-
-  const CURRENCIES = {
-    USD: { label: "Free", short: "Free", free: "Free" }
-  };
-
   const store = {
     get(key, fallback) {
       try {
@@ -183,18 +177,8 @@
   /* ==================== APP STATE (English-only edition) ==================== */
   let lang = "en";
 
-  let selectedCurrency = store.get("nybc_curr", "USD");
-  if (!CURRENCIES[selectedCurrency]) selectedCurrency = "USD";
-
   let settings = store.get("nybc_settings", { aiMode: "offline", humor: "classic" });
   if (!["counseling", "classic", "standup"].includes(settings.humor)) settings.humor = "classic";
-
-  let supporter = store.get("nybc_supporter", { active: false, plan: "", currency: "" });
-  let dailyUsage = store.get("nybc_ai_usage", { date: todayKey(), count: 0 });
-  if (dailyUsage.date !== todayKey()) {
-    dailyUsage = { date: todayKey(), count: 0 };
-    store.set("nybc_ai_usage", dailyUsage);
-  }
 
   let rhythm = store.get("nybc_rhythm", { days: {}, streak: 1 });
   let journalEntries = store.get("nybc_journal", []);
@@ -205,7 +189,6 @@
   let customQas = store.get("nybc_custom_qas", []);
   let customPlans = store.get("nybc_custom_plans", []);
   let customArticles = store.get("nybc_custom_articles", []);
-  let chatHistory = store.get("nybc_chat", []);
 
   let verseFilter = "all";
   let journalCat = "journal";
@@ -221,9 +204,6 @@
   let cloudQas = [];
   let cloudPlans = [];
   let cloudArticles = [];
-  const DEFAULT_API_BASE = "https://not-your-bible-chat.netlify.app";
-  const LIVE_CLOUD_BACKEND_ENABLED = false;
-  const GH_CLOUD_JSON = "https://draghiciu75-svg.github.io/not-your-bible-chat-en/cloud-content.json";
   const FORMSPREE_ENDPOINT = "https://formspree.io/f/mrpkerqd";
 
   function isNativeApp() {
@@ -236,163 +216,11 @@
     return location.protocol === "capacitor:" || location.protocol === "ionic:";
   }
 
-  function canUseRemoteApi() {
-    if (!LIVE_CLOUD_BACKEND_ENABLED) return false;
-    return location.protocol.startsWith("http") || isNativeApp();
-  }
-
   if (isNativeApp()) {
     document.documentElement.classList.add("native-app");
   }
 
-  let publicConfig = { apiBaseUrl: DEFAULT_API_BASE, aiInstructions: "", paymentLinks: { ronUrl: "", eurUrl: "", usdUrl: "" }, stripeApiReady: false };
-
-  let nybcToken = store.get("nybc_token", "");
-  const serverStatus = { loaded: false, plan: "free", limit: FREE_DAILY_AI_LIMIT, remaining: FREE_DAILY_AI_LIMIT };
-  let statusSyncPromise = null;
-  let cloudSyncTimer = null;
-
-  function trackMetric(event) {
-    if (!canUseRemoteApi()) return;
-    try {
-      fetch(apiEndpoint("/api/metrics"), {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ event, client: "www" }),
-        keepalive: true
-      }).catch(() => {});
-    } catch (_) {}
-  }
-
-  async function pullPremiumSync() {
-    if (!supporter.active || !nybcToken || !canUseRemoteApi()) return;
-    try {
-      const res = await fetch(apiEndpoint("/api/sync"), { headers: { "x-nybc-token": nybcToken } });
-      if (!res.ok) return;
-      const body = await res.json();
-      const remote = body?.data;
-      if (!remote) return;
-      if (Array.isArray(remote.journal) && remote.journal.length) {
-        const map = new Map();
-        journalEntries.forEach((n) => map.set(String(n.id), n));
-        remote.journal.forEach((n) => map.set(String(n.id), { id: n.id, ts: n.ts, title: n.title || "", cat: n.cat || "journal", text: n.text, date: new Date(n.ts || Date.now()).toLocaleDateString() }));
-        journalEntries = [...map.values()].sort((a, b) => (b.ts || b.id) - (a.ts || a.id)).slice(0, 200);
-        store.set("nybc_journal", journalEntries);
-      }
-      if (Array.isArray(remote.customVerses) && remote.customVerses.length) {
-        const vm = new Map();
-        customVerses.forEach((v) => vm.set(String(v.id), v));
-        remote.customVerses.forEach((v) => vm.set(String(v.id), v));
-        customVerses = [...vm.values()].slice(0, 150);
-        store.set("nybc_custom_verses", customVerses);
-      }
-      if (Array.isArray(remote.customCharacters) && remote.customCharacters.length) {
-        const cm = new Map();
-        customCharacters.forEach((c) => cm.set(String(c.id), c));
-        remote.customCharacters.forEach((c) => cm.set(String(c.id), c));
-        customCharacters = [...cm.values()].slice(0, 100);
-        store.set("nybc_custom_characters", customCharacters);
-      }
-      const clearedAt = Number(remote.clearedAt) || 0;
-      if (Array.isArray(remote.history) || clearedAt > 0) {
-        const msgMap = new Map();
-        let seq = 0;
-        const legA = new Map();
-        chatHistory.filter((m) => m.id !== "welcome" && m.id !== "typing" && m.text).forEach((m) => {
-          const ts = Number(m.ts) || (seq + 1);
-          if (clearedAt && ts <= clearedAt) return;
-          const lk = `${m.role}|${String(m.text).trim()}`;
-          const occ = legA.get(lk) || 0; legA.set(lk, occ + 1);
-          const id = m.id ? String(m.id) : `legacy_${m.role}_${occ}_${String(m.text).slice(0, 60)}`;
-          if (!msgMap.has(id)) msgMap.set(id, { ...m, id, ts, _seq: seq++ });
-        });
-        const legB = new Map();
-        (remote.history || []).forEach((m) => {
-          if (!m || !m.content) return;
-          const ts = Number(m.ts) || (seq + 1);
-          if (clearedAt && ts <= clearedAt) return;
-          const lk = `${m.role}|${String(m.content).trim()}`;
-          const occ = legB.get(lk) || 0; legB.set(lk, occ + 1);
-          const id = m.id ? String(m.id) : `legacy_${m.role}_${occ}_${String(m.content).slice(0, 60)}`;
-          if (!msgMap.has(id)) msgMap.set(id, { id, ts, role: m.role === "user" ? "user" : "bot", text: m.content, _seq: seq++ });
-        });
-        chatHistory = [...msgMap.values()].sort((a, b) => (a.ts - b.ts) || (a._seq - b._seq)).map(({ _seq, ...m }) => m).slice(-40);
-        store.set("nybc_chat", chatHistory);
-      }
-      renderAll();
-    } catch (_) {}
-  }
-
-  function schedulePremiumSync() {
-    if (!supporter.active || !nybcToken || !canUseRemoteApi()) return;
-    clearTimeout(cloudSyncTimer);
-    cloudSyncTimer = setTimeout(async () => {
-      try {
-        const payload = {
-          history: chatHistory.filter((m) => m.id !== "typing" && m.id !== "welcome" && m.text).slice(-40).map((m, i) => ({
-            id: m.id ? String(m.id) : `w-${Date.now()}-${i}`,
-            ts: Number(m.ts) || (Date.now() + i),
-            role: m.role === "user" ? "user" : "assistant",
-            content: String(m.text)
-          })),
-          journal: journalEntries.slice(0, 200).map((n) => ({ id: Number(n.id) || Date.now(), ts: Number(n.ts) || Number(n.id) || Date.now(), title: n.title || "", cat: n.cat || "journal", text: String(n.text || "") })),
-          customVerses: customVerses.slice(0, 150),
-          customCharacters: customCharacters.slice(0, 100),
-          visits: Object.keys(rhythm?.days || {}).slice(-120)
-        };
-        await fetch(apiEndpoint("/api/sync"), { method: "POST", headers: await netlifyApiHeaders(), body: JSON.stringify(payload) });
-      } catch (_) {}
-    }, 1800);
-  }
-
-  function apiEndpoint(path) {
-    const base = String(publicConfig?.apiBaseUrl || "").trim().replace(/\/+$/, "");
-    if (base && /^https?:\/\//i.test(base) && !/vercel\.app/i.test(base)) return `${base}${path}`;
-    if (isNativeApp() || location.hostname.endsWith("github.io")) return `${DEFAULT_API_BASE}${path}`;
-    return path;
-  }
-
-  async function syncServerStatus(forceNew = false) {
-    if (!canUseRemoteApi()) return null;
-    if (statusSyncPromise && !forceNew) return statusSyncPromise;
-    statusSyncPromise = (async () => {
-      try {
-        const headers = {};
-        if (nybcToken && !forceNew) headers["x-nybc-token"] = nybcToken;
-        const res = await fetch(apiEndpoint("/api/status"), { headers });
-        if (!res.ok) return null;
-        const data = await res.json();
-        if (data.token) {
-          nybcToken = data.token;
-          store.set("nybc_token", nybcToken);
-        }
-        serverStatus.loaded = true;
-        serverStatus.plan = data.plan || "free";
-        serverStatus.limit = Number.isFinite(data.limit) ? data.limit : FREE_DAILY_AI_LIMIT;
-        serverStatus.remaining = Number.isFinite(data.remaining) ? data.remaining : FREE_DAILY_AI_LIMIT;
-        const isPrem = serverStatus.plan === "premium";
-        if (supporter.active !== isPrem) {
-          supporter = isPrem ? { active: true, plan: supporter.plan || "STRIPE", currency: selectedCurrency } : { active: false, plan: "", currency: selectedCurrency };
-          store.set("nybc_supporter", supporter);
-        }
-        updateSupporterUI();
-        if (isPrem) pullPremiumSync();
-        return data;
-      } catch (_) {
-        return null;
-      } finally {
-        statusSyncPromise = null;
-      }
-    })();
-    return statusSyncPromise;
-  }
-
-  async function netlifyApiHeaders() {
-    if (!nybcToken) await syncServerStatus();
-    const h = { "content-type": "application/json" };
-    if (nybcToken) h["x-nybc-token"] = nybcToken;
-    return h;
-  }
+  let publicConfig = {};
 
   let adminPassword = store.get("nybc_admin_pass", "");
   let adminUnlocked = false;
@@ -638,145 +466,8 @@
     return out;
   }
 
-  /* ==================== CLOUD API SYNC (NETLIFY, VERCEL OR GITHUB PAGES) ==================== */
-  async function loadCloudContent() {
-    if (!canUseRemoteApi()) return;
-    let loaded = false;
-
-    if (isNativeApp()) {
-      try {
-        const res = await fetch(`${GH_CLOUD_JSON}?v=${Date.now()}`, { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data.notes)) cloudNotes = data.notes.map((n) => ({ ...n, isCloud: true }));
-          if (Array.isArray(data.daily)) cloudDaily = data.daily.map((d) => ({ ...d, isCloud: true }));
-          if (Array.isArray(data.qas)) cloudQas = data.qas.map((q) => ({ ...q, isCloud: true }));
-          if (Array.isArray(data.plans)) cloudPlans = data.plans.map((p) => ({ ...p, isCloud: true }));
-          if (Array.isArray(data.articles)) cloudArticles = data.articles.map((a) => ({ ...a, isCloud: true }));
-          if (data.publicConfig) publicConfig = { ...publicConfig, ...data.publicConfig };
-          loaded = true;
-        }
-      } catch (_) {}
-    }
-
-    if (!loaded && location.protocol.startsWith("http") && !location.hostname.endsWith("github.io")) {
-      try {
-        const res = await fetch("/api/notes", { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.cloudEnabled) {
-            if (Array.isArray(data.notes)) cloudNotes = data.notes.map((n) => ({ ...n, isCloud: true }));
-            if (Array.isArray(data.daily)) cloudDaily = data.daily.map((d) => ({ ...d, isCloud: true }));
-            if (Array.isArray(data.qas)) cloudQas = data.qas.map((q) => ({ ...q, isCloud: true }));
-            if (Array.isArray(data.plans)) cloudPlans = data.plans.map((p) => ({ ...p, isCloud: true }));
-            if (Array.isArray(data.articles)) cloudArticles = data.articles.map((a) => ({ ...a, isCloud: true }));
-            if (data.publicConfig) publicConfig = { ...publicConfig, ...data.publicConfig };
-            loaded = true;
-          }
-        }
-      } catch (_) {}
-    }
-
-    if (!loaded) {
-      try {
-        const res = await fetch(`./cloud-content.json?v=${Date.now()}`, { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data.notes)) cloudNotes = data.notes.map((n) => ({ ...n, isCloud: true }));
-          if (Array.isArray(data.daily)) cloudDaily = data.daily.map((d) => ({ ...d, isCloud: true }));
-          if (Array.isArray(data.qas)) cloudQas = data.qas.map((q) => ({ ...q, isCloud: true }));
-          if (Array.isArray(data.plans)) cloudPlans = data.plans.map((p) => ({ ...p, isCloud: true }));
-          if (Array.isArray(data.articles)) cloudArticles = data.articles.map((a) => ({ ...a, isCloud: true }));
-          if (data.publicConfig) publicConfig = { ...publicConfig, ...data.publicConfig };
-        }
-      } catch (_) {}
-    }
-
-    renderAll();
-  }
-
-  async function verifyAdminPass(pass, silent = false) {
-    if (!pass || !canUseRemoteApi()) return false;
-
-    // Mode A: GitHub Token (Fine-Grained github_pat_ or Classic ghp_ — zero-cost GitHub Pages CMS)
-    const isGitHubToken = /^(ghp_|github_pat_)/i.test(pass);
-    if (isGitHubToken || location.hostname.endsWith("github.io")) {
-      try {
-        const res = await fetch(`https://api.github.com/repos/${GH_REPO}`, {
-          headers: { Authorization: `Bearer ${pass}`, Accept: "application/vnd.github+json" }
-        });
-        if (res.ok) {
-          const repo = await res.json();
-          if (repo?.permissions?.push || repo?.permissions?.admin) {
-            adminBackend = "github";
-            adminPassword = pass;
-            adminUnlocked = true;
-            store.set("nybc_admin_pass", pass);
-            adminConfig.apiBaseUrl = publicConfig.apiBaseUrl || "";
-            adminConfig.aiInstructions = publicConfig.aiInstructions || adminConfig.aiInstructions || "";
-            adminConfig.paymentLinks = publicConfig.paymentLinks || adminConfig.paymentLinks;
-            populateAdminConfigForm();
-            updateAdminUI();
-            updateSupporterUI();
-            if (!silent) {
-              byId("adminStatus").className = "status-note";
-              byId("adminStatus").textContent = "☁️ GitHub Admin connected — every save commits live to www/cloud-content.json!";
-            }
-            return true;
-          }
-          adminUnlocked = false;
-          updateAdminUI();
-          if (!silent) {
-            byId("adminStatus").className = "status-note error";
-            byId("adminStatus").textContent = "GitHub Token lacks write permission — set Repository permissions → Contents: Read and write for not-your-bible-chat-en.";
-          }
-          return false;
-        }
-      } catch (_) {}
-      if (isGitHubToken || location.hostname.endsWith("github.io")) {
-        adminUnlocked = false;
-        updateAdminUI();
-        if (!silent) {
-          byId("adminStatus").className = "status-note error";
-          byId("adminStatus").textContent = "Invalid GitHub Token — paste a token starting with github_pat_ or ghp_ with Contents: Read and write for not-your-bible-chat-en.";
-        }
-        return false;
-      }
-    }
-
-    // Mode B: Custom backend Admin Password (/api/notes, only when not on github.io)
-    try {
-      const res = await fetch("/api/notes", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-admin-password": pass },
-        body: JSON.stringify({ action: "verify" })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        adminBackend = "netlify";
-        adminPassword = pass;
-        adminUnlocked = true;
-        store.set("nybc_admin_pass", pass);
-        if (data.adminConfig) {
-          adminConfig = data.adminConfig;
-          populateAdminConfigForm();
-        }
-        updateAdminUI();
-        updateSupporterUI();
-        if (!silent) {
-          byId("adminStatus").className = "status-note";
-          byId("adminStatus").textContent = UI[lang].adminUnlocked;
-        }
-        return true;
-      }
-    } catch (_) {}
-
-    adminUnlocked = false;
-    updateAdminUI();
-    if (!silent) {
-      byId("adminStatus").className = "status-note error";
-      byId("adminStatus").textContent = "Invalid GitHub Token (needs Contents: Read & Write) or Admin Password.";
-    }
+  // The cloud backend was removed, so there is no password that unlocks the studio.
+  async function verifyAdminPass() {
     return false;
   }
 
@@ -1192,43 +883,8 @@
     byId("planModal").classList.add("open");
   }
 
-  /* ==================== CHAT ENGINE ==================== */
-  function hasUnlimitedAI() {
-    if (serverStatus.loaded) return Boolean(serverStatus.plan === "premium" || adminUnlocked);
-    return Boolean(supporter.active || adminUnlocked);
-  }
-
-  function remainingFreeAI() {
-    if (serverStatus.loaded) return Math.max(0, serverStatus.remaining);
-    if (dailyUsage.date !== todayKey()) {
-      dailyUsage = { date: todayKey(), count: 0 };
-      store.set("nybc_ai_usage", dailyUsage);
-    }
-    return Math.max(0, FREE_DAILY_AI_LIMIT - dailyUsage.count);
-  }
-
   function updateSupporterUI() {
     const t = UI[lang];
-    const pill = byId("chatQuotaPill");
-
-    if (adminUnlocked) {
-      pill.textContent = t.quotaAdmin;
-      pill.className = "quota-pill pro";
-    } else if (!LIVE_CLOUD_BACKEND_ENABLED) {
-      pill.textContent = "Personal conversation · Human reply";
-      pill.className = "quota-pill pro";
-    } else if (isNativeApp()) {
-      pill.textContent = "✓ AI Live 24/7";
-      pill.className = "quota-pill pro";
-    } else if (supporter.active) {
-      pill.textContent = t.quotaUnlimited;
-      pill.className = "quota-pill pro";
-    } else {
-      const left = remainingFreeAI();
-      pill.textContent = t.quotaFree.replace("{left}", String(left));
-      pill.className = "quota-pill";
-    }
-
     if (isNativeApp()) {
       const nativeCopy = {
         ro: {
@@ -1268,120 +924,7 @@
       if (byId("nativeMissionDesc")) byId("nativeMissionDesc").textContent = nativeCopy.mDesc;
     }
 
-    byId("supporterActivePill").style.display = supporter.active ? "inline-flex" : "none";
-    if (supporter.active) {
-      byId("sideMiniTitle").textContent = t.supporterActiveBadge;
-    } else {
-      byId("sideMiniTitle").textContent = t.supporterMiniTitle;
-    }
-
-    // Update multi-currency pricing display (5 lei / 1 € / 1 $)
-    const cur = CURRENCIES[selectedCurrency];
-    byId("freeTierPrice").textContent = cur.free;
-    byId("proPriceBig").textContent = cur.label;
-    byId("btnSubscribeNow").textContent = t.subscribeBtn.replace("{price}", cur.label);
-    document.querySelectorAll(".curr-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.curr === selectedCurrency);
-    });
-  }
-
-  function findLocalMatch(query) {
-    const q = normalize(query);
-    const words = q.split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
-
-    // 1. Founder's own published notes & Q&As FIRST
-    let bestCustom = null;
-    let bestScore = 0;
-
-    getCombinedNotes().forEach((item) => {
-      if (!matchesLang(item.lang)) return;
-      const hay = normalize([item.title, item.ref, item.keywords, item.joke].join(" "));
-      let score = 0;
-      if (item.title && q.includes(normalize(item.title))) score += 7;
-      String(item.keywords || "")
-        .split(",")
-        .map((k) => normalize(k.trim()))
-        .filter(Boolean)
-        .forEach((kw) => {
-          if (q.includes(kw)) score += 5;
-        });
-      words.forEach((w) => {
-        if (hay.includes(w)) score += 1;
-      });
-      if (score > bestScore) {
-        bestScore = score;
-        bestCustom = { ref: item.ref || "Constantin Ziegler", text: item.joke, moral: item.moral || "" };
-      }
-    });
-
-    getCombinedQAs().forEach((qa) => {
-      const hay = normalize([qa.question, qa.tag, qa.answer].join(" "));
-      let score = 0;
-      if (qa.question && q.includes(normalize(qa.question.slice(0, 28)))) score += 7;
-      words.forEach((w) => {
-        if (hay.includes(w)) score += 1;
-      });
-      if (score > bestScore) {
-        bestScore = score;
-        bestCustom = { ref: qa.tag, text: qa.answer, moral: qa.moral || "" };
-      }
-    });
-
-    if (bestCustom && bestScore >= 3) return bestCustom;
-
-    // 2. Built-in trilingual library
-    let bestTopic = null;
-    let topicScore = 0;
-    BUILTIN_TOPICS.forEach((topic) => {
-      const loc = topic[lang] || topic.ro;
-      let score = 0;
-      topic.keywords.forEach((kw) => {
-        if (q.includes(normalize(kw))) score += 4;
-      });
-      const hay = normalize([loc.title, loc.ref, loc.joke].join(" "));
-      words.forEach((w) => {
-        if (hay.includes(w)) score += 1;
-      });
-      if (score > topicScore) {
-        topicScore = score;
-        bestTopic = loc;
-      }
-    });
-
-    if (bestTopic && topicScore >= 3) {
-      return { ref: `${bestTopic.title} · ${bestTopic.ref}`, text: bestTopic.joke, moral: bestTopic.moral };
-    }
-
-    // 3. Verses (editorial + user custom verses) & guided plans for offline resilience
-    let bestExtra = null;
-    let extraScore = 0;
-    VERSES.forEach((v) => {
-      const loc = v[lang] || v.ro;
-      const hay = normalize([loc.cat, loc.ref, loc.text, loc.note].join(" "));
-      const hits = words.reduce((acc, w) => acc + (hay.includes(w) ? 1.5 : 0), 0);
-      if (hits > extraScore) {
-        extraScore = hits;
-        bestExtra = { ref: `${loc.ref} · ${loc.cat}`, text: `${loc.text}\n\n${loc.note}`, moral: "" };
-      }
-    });
-    customVerses.forEach((v) => {
-      const hay = normalize([v.ref, v.text, v.note || ""].join(" "));
-      const hits = words.reduce((acc, w) => acc + (hay.includes(w) ? 1.5 : 0), 0);
-      if (hits > extraScore) {
-        extraScore = hits;
-        bestExtra = { ref: v.ref, text: v.note ? `${v.text}\n\n${v.note}` : v.text, moral: "" };
-      }
-    });
-    getCombinedPlans().forEach((p) => {
-      const hay = normalize([p.title, p.desc, ...(p.days || [])].join(" "));
-      const hits = words.reduce((acc, w) => acc + (hay.includes(w) ? 1 : 0), 0);
-      if (hits > extraScore) {
-        extraScore = hits;
-        bestExtra = { ref: p.title, text: `${p.desc}${(p.days && p.days[0]) ? `\n\n${p.days[0]}` : ""}`, moral: "" };
-      }
-    });
-    if (bestExtra && extraScore >= 1.5) return bestExtra;
-    return null;
+    if (byId("sideMiniTitle")) byId("sideMiniTitle").textContent = t.supporterMiniTitle;
   }
 
   // AI chat has been removed. Conversation prompts now open the personal contact form. The former offlineFallbackVerse helper is retired.
@@ -1404,239 +947,6 @@
     speakingNow = true;
     renderDailyCard();
     window.speechSynthesis.speak(u);
-  }
-
-  function renderStarterChips() {
-    const bar = byId("starterChips");
-    bar.innerHTML = "";
-    const cloudChips = getCombinedNotes()
-      .filter((n) => matchesLang(n.lang))
-      .slice(0, 3)
-      .map((n) => n.title);
-    const builtinChips = BUILTIN_TOPICS.slice(0, 6).map((t) => (t[lang] || t.ro).title);
-    [...cloudChips, ...builtinChips].slice(0, 8).forEach((label) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "starter-chip";
-      b.textContent = label;
-      b.addEventListener("click", () => sendQuestion(label));
-      bar.appendChild(b);
-    });
-  }
-
-  const seenChatIds = new Set();
-
-  function renderChat() {
-    const box = byId("chatMessages");
-    box.innerHTML = "";
-    const t = UI[lang];
-
-    const msgs = chatHistory.length
-      ? chatHistory
-      : [{ id: "welcome", role: "bot", ref: "Constantin Ziegler · 20+ yrs counseling", text: t.welcomeMsg, moral: t.welcomeMoral, reactions: {} }];
-
-    let enterIdx = 0;
-    msgs.forEach((m) => {
-      const row = document.createElement("div");
-      row.className = `msg-row ${m.role}`;
-
-      // Animate only freshly added messages so re-renders (reactions, etc.) stay calm.
-      const isTyping = m.id === "typing";
-      if (isTyping) row.classList.add("typing");
-      if (isTyping || !seenChatIds.has(m.id)) {
-        row.classList.add("enter");
-        row.style.setProperty("--i", enterIdx++);
-        if (!isTyping) seenChatIds.add(m.id);
-      }
-
-      if (m.role === "bot") {
-        const av = document.createElement("img");
-        av.src = "pastor.jpg";
-        av.alt = "Constantin Ziegler";
-        av.className = "msg-avatar";
-        row.appendChild(av);
-      }
-
-      const bubble = document.createElement("div");
-      bubble.className = "bubble" + (m.offline ? " offline" : "");
-      if (m.ref) {
-        const refEl = document.createElement("div");
-        refEl.className = "bubble-ref";
-        refEl.textContent = m.ref;
-        bubble.appendChild(refEl);
-      }
-      const bodyEl = document.createElement("div");
-      bodyEl.className = "bubble-body";
-      bodyEl.textContent = m.text;
-      bubble.appendChild(bodyEl);
-
-      if (isTyping) {
-        const dots = document.createElement("span");
-        dots.className = "typing-dots";
-        dots.innerHTML = "<i></i><i></i><i></i>";
-        bubble.appendChild(dots);
-      }
-
-      if (m.moral) {
-        const moralEl = document.createElement("div");
-        moralEl.className = "bubble-moral";
-        moralEl.textContent = `${t.moralPrefix}${m.moral}`;
-        bubble.appendChild(moralEl);
-      }
-      if (m.offline) {
-        const offEl = document.createElement("div");
-        offEl.className = "bubble-offline-note";
-        offEl.textContent = ex().offlineNote;
-        bubble.appendChild(offEl);
-      }
-
-      if (m.role === "bot" && m.id !== "typing") {
-        const actions = document.createElement("div");
-        actions.className = "bubble-actions";
-        ["😂", "🙏", "☕"].forEach((em) => {
-          const c = document.createElement("button");
-          c.type = "button";
-          const active = Boolean(m.reactions && m.reactions[em]);
-          c.className = "react-chip" + (active ? " active" : "");
-          c.textContent = active ? `${em} 1` : em;
-          c.addEventListener("click", () => {
-            if (!m.reactions) m.reactions = {};
-            m.reactions[em] = !m.reactions[em];
-            if (m.id !== "welcome") store.set("nybc_chat", chatHistory);
-            renderChat();
-          });
-          actions.appendChild(c);
-        });
-
-        const listen = document.createElement("button");
-        listen.type = "button";
-        listen.className = "react-chip";
-        listen.textContent = "🔊";
-        listen.addEventListener("click", () => speakText(m.text));
-        actions.appendChild(listen);
-
-        const saveJ = document.createElement("button");
-        saveJ.type = "button";
-        saveJ.className = "react-chip";
-        saveJ.textContent = ex().saveToJournal;
-        saveJ.addEventListener("click", () => {
-          journalEntries.unshift({
-            id: "j-" + Date.now(),
-            date: todayKey(),
-            title: m.ref ? String(m.ref).slice(0, 120) : "",
-            cat: "chat",
-            text: `${m.text}${m.moral ? `\n— ${m.moral}` : ""}`
-          });
-          store.set("nybc_journal", journalEntries);
-          renderJournal();
-          saveJ.textContent = ex().savedToJournal;
-          setTimeout(() => (saveJ.textContent = ex().saveToJournal), 1500);
-        });
-        actions.appendChild(saveJ);
-
-        const share = document.createElement("button");
-        share.type = "button";
-        share.className = "react-chip";
-        share.textContent = t.shareBtn;
-        share.addEventListener("click", async () => {
-          const txt = `${m.ref ? m.ref + "\n" : ""}${m.text}${m.moral ? "\n— " + m.moral : ""}\n("Let’s Talk About the Soul" · Constantin Ziegler)`;
-          try {
-            await navigator.clipboard.writeText(txt);
-            share.textContent = t.copiedBtn;
-            setTimeout(() => (share.textContent = UI[lang].shareBtn), 1300);
-          } catch (_) {}
-        });
-        actions.appendChild(share);
-        bubble.appendChild(actions);
-      }
-
-      row.appendChild(bubble);
-      box.appendChild(row);
-    });
-
-    requestAnimationFrame(() => {
-      box.scrollTop = box.scrollHeight;
-    });
-  }
-
-  const CRISIS_IDIOMS = [
-    /\b(ma omor|mor|murit|mori)\s+de\s+ras\b/g,
-    /\b(omor|omoara)\s+timpul\b/g,
-    /\b(dying|die|died)\s+(of\s+laughter|laughing)\b/g,
-    /\b(kill|killing)\s+time\b/g,
-    /\b(lache?\s+mich\s+tot|tot\s*lachen|zum\s+sterben\s+schon)\b/g
-  ];
-  const CRISIS_EXPLICIT = [
-    /\b(kill myself|killing myself|end my life|ending my life|end it all|take my own life|hurt myself|harm myself|self[- ]?harm|cut myself|cutting myself)\b/,
-    /\b(want to die|wanna die|want to disappear|wanna disappear|wish i (was|were) dead|wish i('?d| had| was| were) never been born|wish i was never born|better off dead|no reason to live|nothing( left)? to live for|not worth living|done with life|done living)\b/,
-    /\bi\s+(don'?t|do not|no longer)\s+want\s+to\s+(live|be here|be alive|exist|wake up|go on)\b/,
-    /\bi\s+can'?t\s+(take (this|it) anymore|do this anymore|live like this|keep going)\b/,
-    /\bi\s+can'?t\s+go\s+on(?:\s+(?:anymore|like this|living))?(?=\s*[.!?,;:]|\s*$)/,
-    /\b(i am|i'?m|i feel|feeling|having)\s+(suicidal|thoughts of suicide|suicidal thoughts)\b/,
-    /\b(i'?m|i am|been)?\s*(thinking (of|about)|planning to|going to)\s+(commit(ting)? suicide|suicide|kill myself|end(ing)? my life)\b/,
-    /\b(sa ma omor|ma omor|vreau sa mor|as vrea sa mor|sa ma sinucid|ma sinucid|mi-as lua viata|imi iau viata|sa-mi iau viata|imi pun capat( zilelor)?|sa ma ranesc|ma tai|automutil[a-z]*)\b/,
-    /\b(vreau sa dispar|as vrea sa dispar|as vrea sa nu ma fi nascut|mai bine nu ma nasteam|m-am saturat de viata)\b/,
-    /\b(nu mai vreau|nu vreau)\s+sa\s+(traiesc|fiu aici|exist|ma mai trezesc|continui)\b/,
-    /\bnu mai pot\s+(rezista|merge mai departe|suporta viata|sa traiesc)\b/,
-    /\bnu mai pot\s+continua(?:\s+(?:asa|sa traiesc))?(?=\s*[.!?,;:]|\s*$)/,
-    /\b(nu mai are rost sa traiesc|mai bine (as fi mort|daca nu as mai fi|sa mor)|ganduri (de sinucidere|suicidare|suicidale)|vreau sa termin cu viata|vreau sa dispar de pe pamant)\b/,
-    /\b(mich umbringen|bringe mich um|bring mich um|will sterben|mochte sterben|mir das leben nehmen|nehme mir das leben|mich selbst verletzen|selbstverletz[a-z]*|ritzen)\b/,
-    /\b(ich\s+)?(will|mochte|kann)\s+nicht\s+mehr\s+(leben|hier sein|da sein|existieren|weiterleben|weiter)\b/,
-    /\b(ich\s+)?(will\s+(einfach\s+)?verschwinden|wunschte\s*,?\s*ich\s+ware\s+nie\s+geboren|bin\s+des\s+lebens\s+mude)\b/,
-    /\b(ich\s+)?(kann einfach nicht mehr|halte es nicht mehr aus|bin suizidal|suizidgedanken|denke an suizid|an selbstmord denken|keinen grund mehr zu leben|besser tot|lebensmude)\b/
-  ];
-  const CRISIS_WORD = /\b(suicid[a-z]*|sinucid[a-z]*|suizid[a-z]*|selbstmord[a-z]*)\b/;
-  const CRISIS_FIRST_PERSON = /\b(i|i'm|im|i've|ive|me|myself|eu|ma|imi|mi-as|ich|mich|mir)\b/;
-  const CRISIS_THIRD_PERSON = /\b(my friend|a friend|someone|he|she|they|judas|saul|samson|ahithophel|prieten[a-z]*|cineva|el|ea|mein freund|eine freundin|jemand)\b/;
-
-  function isClientCrisis(raw) {
-    let clean = normalize(raw).replace(/[’‘`]/g, "'").replace(/\s+/g, " ").trim();
-    if (!clean) return false;
-    CRISIS_IDIOMS.forEach((re) => { clean = clean.replace(re, " "); });
-    clean = clean.replace(/\s+/g, " ").trim();
-    if (!clean) return false;
-    if (CRISIS_EXPLICIT.some((re) => re.test(clean))) return true;
-    if (CRISIS_WORD.test(clean)) {
-      const words = clean.split(/[^a-z0-9']+/).filter(Boolean);
-      if (words.length <= 2) return true;
-      if (words.length <= 3 && /\b(help|ajutor|hilfe|now|acum|jetzt|please|te rog|bitte)\b/.test(clean)) return true;
-      if (CRISIS_FIRST_PERSON.test(clean) && !CRISIS_THIRD_PERSON.test(clean)) return true;
-    }
-    return false;
-  }
-
-  function buildCrisisReply(code) {
-    if (code === "ro") {
-      return {
-        ref: "Resurse imediate de criză (gratuit & confidențial)",
-        text: "Îmi pare sincer rău că treci prin asta. Nu ești singur și meriți sprijin uman real chiar acum — nu un răspuns AI.\n\n• România & UE: sună la 112 (urgențe) sau 0800 801 200 (Alianța Română de Prevenție a Suicidului)\n• SUA & Canada: sună sau trimite SMS la 988 (24/7)\n• Germania: TelefonSeelsorge 0800 111 0 111 (gratuit, 24/7)\n\nTe rog sună una dintre aceste linii sau scrie unui om de încredere chiar acum.",
-        moral: "Acest mesaj nu a consumat din limita ta zilnică și nu a fost trimis către AI."
-      };
-    }
-    if (code === "de") {
-      return {
-        ref: "Sofortige Krisenhilfe (kostenlos & vertraulich)",
-        text: "Es tut mir sehr leid, dass du gerade so etwas Schweres durchmachst. Du bist nicht allein — bitte wende dich jetzt sofort an echte menschliche Hilfe, nicht an eine KI:\n\n• Deutschland: TelefonSeelsorge 0800 111 0 111 oder 0800 111 0 222 (kostenlos, 24/7)\n• EU / Notfall: 112\n• USA & Kanada: 988 anrufen oder SMS senden (24/7)\n\nBitte ruf jetzt dort an oder kontaktiere jemanden, dem du vertraust.",
-        moral: "Diese Nachricht wurde nicht an eine KI gesendet und zählt nicht zu deinem Limit."
-      };
-    }
-    return {
-      ref: "Immediate Crisis Support (Free & Confidential)",
-      text: "I’m deeply sorry you’re carrying this right now. You are not alone, and you deserve real human care immediately — not an AI response.\n\n• US & Canada: Call or text 988 (Suicide & Crisis Lifeline, 24/7)\n• EU & Romania: Call 112 (Emergency) or 0800 801 200 (Romania)\n• Germany: Call TelefonSeelsorge 0800 111 0 111 (24/7)\n\nPlease reach out to one of these lifelines or someone you trust right now.",
-      moral: "This message did not go to AI and did not use your daily quota."
-    };
-  }
-
-  function updateChatSafetyBar() {
-    const el = byId("chatSafetyNotice");
-    if (!el) return;
-    if (lang === "ro") {
-      el.innerHTML = 'AI-ul poate greși · Nu este psihoterapie sau act medical · Ajutor de criză: <a href="tel:112" style="color:inherit;text-decoration:underline;font-weight:700;">112 (RO/UE)</a> · <a href="tel:988" style="color:inherit;text-decoration:underline;font-weight:700;">988 (SUA/CA)</a> · <a href="tel:08001110111" style="color:inherit;text-decoration:underline;font-weight:700;">0800 111 0 111 (DE)</a>';
-    } else if (lang === "de") {
-      el.innerHTML = 'KI kann Fehler machen · Keine Psychotherapie · Krisenhilfe: <a href="tel:08001110111" style="color:inherit;text-decoration:underline;font-weight:700;">0800 111 0 111 (DE)</a> · <a href="tel:112" style="color:inherit;text-decoration:underline;font-weight:700;">112 (EU)</a> · <a href="tel:988" style="color:inherit;text-decoration:underline;font-weight:700;">988 (US/CA)</a>';
-    } else {
-      el.innerHTML = 'AI can make mistakes · Not psychotherapy or medical care · Crisis help: <a href="tel:988" style="color:inherit;text-decoration:underline;font-weight:700;">988 (US/CA)</a> · <a href="tel:112" style="color:inherit;text-decoration:underline;font-weight:700;">112 (EU/RO)</a> · <a href="tel:08001110111" style="color:inherit;text-decoration:underline;font-weight:700;">0800 111 0 111 (DE)</a>';
-    }
   }
 
   const DEEP_LINK_PROMPTS = {
@@ -1690,7 +1000,6 @@
       lang = targetLang;
       store.set("nybc_lang", lang);
       if (typeof applyLanguage === "function") applyLanguage(targetLang);
-      updateChatSafetyBar();
     }
     if (rawTopic === "all") {
       switchTab("explore");
@@ -1702,40 +1011,9 @@
     const promptObj = DEEP_LINK_PROMPTS[key];
     if (promptObj) {
       const q = promptObj[lang] || promptObj.en;
-      const lastUser = [...chatHistory].reverse().find((m) => m.role === "user");
-      if (!lastUser || lastUser.text !== q) {
-        sendQuestion(q);
-      }
+      sendQuestion(q);
     }
   };
-
-  const ART9_CONSENT_KEY = "nybc_art9_consent_v1";
-  function hasChatArt9Consent() {
-    const cb = byId("chatArt9Consent");
-    if (cb && cb.checked) {
-      store.set(ART9_CONSENT_KEY, true);
-      return true;
-    }
-    return Boolean(store.get(ART9_CONSENT_KEY, false));
-  }
-  function syncChatConsentUI() {
-    const gate = byId("chatConsentGate");
-    const cb = byId("chatArt9Consent");
-    const warn = byId("chatConsentWarn");
-    const ok = Boolean(store.get(ART9_CONSENT_KEY, false));
-    if (cb) cb.checked = ok;
-    if (gate) gate.style.display = ok ? "none" : "block";
-    if (warn && ok) warn.style.display = "none";
-  }
-  if (byId("chatArt9Consent")) {
-    byId("chatArt9Consent").addEventListener("change", (e) => {
-      if (e.target.checked) {
-        store.set(ART9_CONSENT_KEY, true);
-        syncChatConsentUI();
-      }
-    });
-    syncChatConsentUI();
-  }
 
   function sendQuestion(rawText) {
     const message = String(rawText || "").trim();
@@ -2536,7 +1814,6 @@
       b.classList.toggle("active", b.dataset.tab === tabName);
     });
 
-    if (tabName === "chat") renderChat();
     if (tabName === "explore") {
       renderLibrary();
       renderQAs();
@@ -2550,7 +1827,6 @@
     lang = UI[newLang] ? newLang : "ro";
     store.set("nybc_lang", lang);
     document.documentElement.lang = lang;
-    updateChatSafetyBar();
     const t = UI[lang];
 
     const pairs = [
@@ -2577,9 +1853,6 @@
       ["lensesSub", t.lensesSub],
       ["plansTitle", t.plansTitle],
       ["plansSub", t.plansSub],
-      ["btnToneCounseling", t.toneCounseling],
-      ["btnToneClassic", t.toneClassic],
-      ["btnToneStandup", t.toneStandup],
       ["exploreTitle", t.exploreTitle],
       ["exploreSub", t.exploreSub],
       ["subtabLessons", t.subtabLessons],
@@ -2597,13 +1870,6 @@
       ["journalSaveBtn", t.journalSaveBtn],
       ["supporterTitle", t.supporterTitle],
       ["supporterSub", t.supporterSub],
-      ["freeTierTitle", t.freeTierTitle],
-      ["freeTierCadence", t.freeTierCadence],
-      ["proTierBadge", t.proTierBadge],
-      ["proTierTitle", t.proTierTitle],
-      ["redeemTitle", t.redeemTitle],
-      ["btnRedeemCode", t.redeemBtn],
-      ["scholarshipNote", t.scholarshipNote],
       ["adminTitle", t.adminTitle],
       ["adminSub", t.adminSub],
       ["inAppBannerText", t.inAppWarn],
@@ -2611,17 +1877,10 @@
       ["mobNavChat", t.mobNavChat],
       ["mobNavSupporter", t.mobNavSupporter],
       ["mobNavAdmin", t.mobNavAdmin],
-      ["proPriceSub", t.proPriceSub],
       ["installTitle", t.installTitle],
       ["installDesc", t.installDesc],
       ["btnInstallPwa", t.btnInstallPwa],
       ["localSetTitle", t.localSetTitle],
-      ["lblAiMode", t.lblAiMode],
-      ["aiOptHybrid", t.aiOptHybrid],
-      ["aiOptAi", t.aiOptAi],
-      ["aiOptOffline", t.aiOptOffline],
-      ["btnSaveSettings", t.btnSaveSettings],
-      ["btnClearChat", t.btnClearChat],
       ["asubLesson", t.asubLesson],
       ["asubDaily", t.asubDaily],
       ["asubQa", t.asubQa],
@@ -2660,10 +1919,7 @@
       ["contactLblEmail", t.contactLblEmail],
       ["contactLblTopic", t.contactLblTopic],
       ["contactLblMsg", t.contactLblMsg],
-      ["contactOptIntro", t.contactOptIntro],
-      ["contactOptCircle", t.contactOptCircle],
       ["contactOptOneOnOne", t.contactOptOneOnOne],
-      ["contactOptScholarship", t.contactOptScholarship],
       ["contactOptFeedback", t.contactOptFeedback],
       ["btnDirectContactSubmit", t.contactBtnSend]
     ];
@@ -2675,17 +1931,9 @@
 
     if (byId("installIos")) byId("installIos").innerHTML = t.installIos;
     if (byId("installAndroid")) byId("installAndroid").innerHTML = t.installAndroid;
-    if (byId("freeTierList") && Array.isArray(t.freeTierList)) {
-      byId("freeTierList").innerHTML = t.freeTierList.map((li) => `<li>${esc(li)}</li>`).join("");
-    }
-    if (byId("proTierList") && Array.isArray(t.proTierList)) {
-      byId("proTierList").innerHTML = t.proTierList.map((li) => `<li>${esc(li)}</li>`).join("");
-    }
 
-    byId("chatInput").placeholder = t.chatPlaceholder;
     byId("libSearch").placeholder = t.searchPh;
     byId("journalInput").placeholder = t.journalPh;
-    byId("redeemCodeInput").placeholder = t.redeemPh;
     if (byId("directContactName")) byId("directContactName").placeholder = t.contactPhName || "";
     if (byId("directContactEmail")) byId("directContactEmail").placeholder = t.contactPhEmail || "";
     if (byId("directContactMessage")) byId("directContactMessage").placeholder = t.contactPhMsg || "";
@@ -2722,8 +1970,6 @@
     renderMoods();
     renderLenses();
     renderStudyPlans();
-    renderStarterChips();
-    renderChat();
     renderLibrary();
     renderVerses();
     renderQAs();
@@ -2747,10 +1993,6 @@
   document.querySelectorAll(".lang-btn").forEach((b) => {
     b.addEventListener("click", () => {
       const next = b.dataset.lang;
-      if (next === "ro") selectedCurrency = "RON";
-      else if (next === "de") selectedCurrency = "EUR";
-      else selectedCurrency = "USD";
-      store.set("nybc_curr", selectedCurrency);
       applyLanguage(next);
     });
   });
@@ -2815,21 +2057,6 @@
       document.querySelectorAll(".tone-pill").forEach((x) => x.classList.toggle("active", x.dataset.tone === settings.humor));
     });
   });
-
-  byId("chatForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    sendQuestion(byId("chatInput").value);
-  });
-
-  // Composer micro-interaction: highlight the send button as soon as there is text.
-  (function chatComposerFeedback() {
-    const inputEl = byId("chatInput");
-    const btnEl = byId("sendBtn");
-    if (!inputEl || !btnEl) return;
-    const sync = () => btnEl.classList.toggle("is-ready", inputEl.value.trim().length > 0);
-    inputEl.addEventListener("input", sync);
-    sync();
-  })();
 
   // Explore subtabs & filters
   function activateExploreSubtab(name) {
@@ -2981,132 +2208,6 @@
     renderJournal();
   });
 
-  // Supporter currency switcher & Stripe Checkout / Payment Link
-  document.querySelectorAll(".curr-btn").forEach((b) => {
-    b.addEventListener("click", () => {
-      selectedCurrency = b.dataset.curr;
-      store.set("nybc_curr", selectedCurrency);
-      updateSupporterUI();
-    });
-  });
-
-  byId("btnSubscribeNow").addEventListener("click", async () => {
-    const st = byId("subscribeStatus");
-    if (!LIVE_CLOUD_BACKEND_ENABLED) {
-      st.textContent = "Paid subscriptions and cloud accounts are not active on this 100% free local-only edition.";
-      return;
-    }
-    trackMetric("checkout_start");
-    st.textContent = "Preparing secure checkout...";
-    const directMap = {
-      RON: publicConfig?.paymentLinks?.ronUrl || "",
-      EUR: publicConfig?.paymentLinks?.eurUrl || "",
-      USD: publicConfig?.paymentLinks?.usdUrl || ""
-    };
-
-    try {
-      const plan = "yearly";
-      const res = await fetch(apiEndpoint("/api/checkout"), {
-        method: "POST",
-        headers: await netlifyApiHeaders(),
-        body: JSON.stringify({ plan, lang })
-      });
-      if (res.status === 409) {
-        await syncServerStatus();
-        st.textContent = "✓ Your Premium subscription is already active.";
-        return;
-      }
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.url) {
-          window.location.href = data.url;
-          return;
-        }
-      }
-    } catch (_) {}
-
-    if (directMap[selectedCurrency]) {
-      window.location.href = directMap[selectedCurrency];
-      return;
-    }
-
-    st.textContent =
-      "Checkout is temporarily unavailable. Please try again later, or activate with a free code below.";
-  });
-
-  byId("redeemForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const st = byId("redeemStatus");
-    if (!LIVE_CLOUD_BACKEND_ENABLED) {
-      st.className = "status-note";
-      st.textContent = "This live edition is already 100% free and local-only — no code needed.";
-      return;
-    }
-    const code = byId("redeemCodeInput").value.trim().toUpperCase();
-    if (!code) return;
-
-    // Server-verified restore code via Netlify /api/restore (no client-side bypass)
-    try {
-      const res = await fetch(apiEndpoint("/api/restore"), {
-        method: "POST",
-        headers: await netlifyApiHeaders(),
-        body: JSON.stringify({ code })
-      });
-      if (res.ok) {
-        const data = await res.json().catch(() => ({}));
-        if (data.premium) {
-          await syncServerStatus();
-          supporter = { active: true, plan: "RESTORE", currency: selectedCurrency };
-          store.set("nybc_supporter", supporter);
-          trackMetric("restore_ok");
-          st.className = "status-note";
-          st.textContent = "✓ Code activated! Your Premium access is active.";
-          byId("redeemCodeInput").value = "";
-          updateSupporterUI();
-          return;
-        }
-      }
-    } catch (_) {}
-
-    st.className = "status-note error";
-    st.textContent = "Cod invalid sau expirat.";
-  });
-
-  // Sync server status & check Stripe return query params (?session_id=...)
-  (async function checkSubscriptionReturn() {
-    if (!LIVE_CLOUD_BACKEND_ENABLED) return;
-    await syncServerStatus();
-    const params = new URLSearchParams(location.search);
-    const sessionId = params.get("session_id") || "";
-    if (sessionId && location.protocol.startsWith("http")) {
-      const curr = params.get("currency") || selectedCurrency;
-      try {
-        const res = await fetch(apiEndpoint("/api/claim"), {
-          method: "POST",
-          headers: await netlifyApiHeaders(),
-          body: JSON.stringify({ session_id: sessionId })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok && data?.ok) {
-          await syncServerStatus();
-          supporter = { active: true, plan: "STRIPE", currency: curr };
-          store.set("nybc_supporter", supporter);
-          trackMetric("premium_activated");
-        }
-      } catch (_) {}
-      updateSupporterUI();
-      history.replaceState({}, "", location.pathname);
-    }
-  })();
-
-  // Local settings
-  byId("aiModeSelect").value = settings.aiMode;
-  byId("btnSaveSettings").addEventListener("click", () => {
-    settings.aiMode = byId("aiModeSelect").value;
-    store.set("nybc_settings", settings);
-    updateSupporterUI();
-    byId("settingsStatus").textContent = "✓ Settings saved!";
-  });
   // JSON Backup Export & Import (journal, custom verses, custom characters, chat)
   if (byId("btnBackupExport")) {
     byId("btnBackupExport").addEventListener("click", () => {
@@ -3115,8 +2216,7 @@
         exportedAt: new Date().toISOString(),
         journal: journalEntries,
         customVerses,
-        customCharacters,
-        chat: chatHistory
+        customCharacters
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
@@ -3181,13 +2281,6 @@
     });
   }
 
-  byId("btnClearChat").addEventListener("click", () => {
-    chatHistory = [];
-    store.set("nybc_chat", []);
-    seenChatIds.clear();
-    renderChat();
-    byId("settingsStatus").textContent = "Chat history deleted.";
-  });
   if (byId("btnResetAllData")) {
     byId("btnResetAllData").addEventListener("click", () => {
       const msg =
@@ -3607,7 +2700,6 @@
       if (byId("cfgApiBase")) adminConfig.apiBaseUrl = byId("cfgApiBase").value.trim();
       st.className = "status-note";
       st.textContent = "☁️ Configuration saved to Cloud!";
-      loadCloudContent();
     } catch (err) {
       st.className = "status-note error";
       st.textContent = err.message;
@@ -3758,13 +2850,12 @@
   if (bootTopic || bootQ || bootStart) {
     switchTab("chat");
     if (bootTopic) {
-      window.__NYBC_OPEN_TOPIC(bootTopic, urlLang || lang);
+      window.__NYBC_OPEN_TOPIC(bootTopic, lang);
     } else if (bootQ) {
-      const inp = byId("chatInput");
+      const inp = byId("directContactMessage");
       if (inp) { inp.value = bootQ; inp.focus(); }
     }
     try { history.replaceState(null, "", location.pathname + location.hash); } catch (_) {}
   }
-  loadCloudContent();
   if (adminPassword) verifyAdminPass(adminPassword, true).then(() => renderAdminLists());
 })();

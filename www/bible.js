@@ -168,10 +168,8 @@ function lightbox(src, alt) {
 function askInChat(prompt) {
   document.querySelector('[data-tab="chat"]')?.click();
   setTimeout(() => {
-    const input = $("chatInput"), form = $("chatForm");
-    if (!input || !form) return;
-    input.value = prompt;
-    form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", { cancelable: true }));
+    const field = $("directContactMessage");
+    if (field) { field.value = prompt; field.focus(); }
   }, 60);
 }
 
