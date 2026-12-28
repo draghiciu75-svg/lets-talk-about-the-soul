@@ -2096,3 +2096,42 @@ html.dark .chat-composer:focus-within .chat-input { border-color: var(--gold); b
 
 /* Free edition: no plans, prices or access codes */
 #sideSupporterBox,#supporterCurrencyBar,#supporterPricingGrid,#supporterSwitchCard,#redeemCard{display:none!important}
+
+/* ---------- Launch-Readiness Fixes (Night Mode Rhythm Dots, Mobile Header & Clearance) ---------- */
+html.dark .streak-dot {
+  background: #1f2937;
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #d1d5db;
+}
+html.dark .streak-dot.done {
+  background: var(--gold, #fbbf24);
+  border-color: var(--gold-hover, #f59e0b);
+  color: #030712;
+  font-weight: 800;
+}
+html.dark .streak-dot.today {
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.28);
+}
+
+/* Remove duplicate About button in mobile header (bottom tab bar already has About) */
+#btnMobAbout {
+  display: none !important;
+}
+#btnMobTheme {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Keep bottom app cards clear of the floating Thought of the Day button */
+body.mode-app .main-col {
+  padding-bottom: 84px;
+}
+@media (max-width: 960px) {
+  body.mode-app .main-col {
+    padding-bottom: calc(148px + env(safe-area-inset-bottom, 0px));
+  }
+}

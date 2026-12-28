@@ -473,11 +473,11 @@
 
   function populateAdminConfigForm() {
     if (byId("cfgApiBase")) byId("cfgApiBase").value = adminConfig.apiBaseUrl || publicConfig.apiBaseUrl || "";
-    byId("cfgAi").value = adminConfig.aiInstructions || publicConfig.aiInstructions || "";
-    byId("cfgLinkRon").value = adminConfig.paymentLinks?.ronUrl || "";
-    byId("cfgLinkEur").value = adminConfig.paymentLinks?.eurUrl || "";
-    byId("cfgLinkUsd").value = adminConfig.paymentLinks?.usdUrl || "";
-    byId("cfgCodes").value = Array.isArray(adminConfig.supporterCodes) ? adminConfig.supporterCodes.join(", ") : "";
+    if (byId("cfgAi")) byId("cfgAi").value = adminConfig.aiInstructions || publicConfig.aiInstructions || "";
+    if (byId("cfgLinkRon")) byId("cfgLinkRon").value = adminConfig.paymentLinks?.ronUrl || "";
+    if (byId("cfgLinkEur")) byId("cfgLinkEur").value = adminConfig.paymentLinks?.eurUrl || "";
+    if (byId("cfgLinkUsd")) byId("cfgLinkUsd").value = adminConfig.paymentLinks?.usdUrl || "";
+    if (byId("cfgCodes")) byId("cfgCodes").value = Array.isArray(adminConfig.supporterCodes) ? adminConfig.supporterCodes.join(", ") : "";
   }
 
   function updateAdminUI() {
@@ -1998,15 +1998,16 @@
   });
 
   // Today steps & daily actions
-  byId("stepPillRead").addEventListener("click", () => {
+  byId("stepPillRead")?.addEventListener("click", () => {
     markDailyStep("read");
-    byId("dailyVerseCard").scrollIntoView({ behavior: "smooth" });
+    const vc = byId("dailyVerseCard");
+    if (vc && vc.offsetParent !== null) vc.scrollIntoView({ behavior: "smooth" });
   });
-  byId("stepPillJournal").addEventListener("click", () => {
-    switchTab("explore");
-    activateExploreSubtab("journal");
+  byId("stepPillJournal")?.addEventListener("click", () => {
+    markDailyStep("journal");
+    switchTab("chat");
   });
-  byId("stepPillChat").addEventListener("click", () => switchTab("chat"));
+  byId("stepPillChat")?.addEventListener("click", () => switchTab("chat"));
 
   byId("btnNextDaily").addEventListener("click", () => {
     dailyIdx += 1;
@@ -2688,11 +2689,11 @@
       const data = await adminPost({
         action: "save_config",
         apiBaseUrl: byId("cfgApiBase") ? byId("cfgApiBase").value.trim() : "",
-        aiInstructions: byId("cfgAi").value.trim(),
+        aiInstructions: byId("cfgAi") ? byId("cfgAi").value.trim() : "",
         paymentLinks: {
-          ronUrl: byId("cfgLinkRon").value.trim(),
-          eurUrl: byId("cfgLinkEur").value.trim(),
-          usdUrl: byId("cfgLinkUsd").value.trim()
+          ronUrl: byId("cfgLinkRon") ? byId("cfgLinkRon").value.trim() : "",
+          eurUrl: byId("cfgLinkEur") ? byId("cfgLinkEur").value.trim() : "",
+          usdUrl: byId("cfgLinkUsd") ? byId("cfgLinkUsd").value.trim() : ""
         },
         supporterCodes: codes
       });

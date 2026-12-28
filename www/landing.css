@@ -3329,3 +3329,132 @@ body.mode-app #landingShell {
 .guiding-thought span[data-gl="en"]{display:block}
 html[lang^="ro"] .guiding-thought span[data-gl="ro"],html[lang^="de"] .guiding-thought span[data-gl="de"]{display:block}
 html[lang^="ro"] .guiding-thought span[data-gl="ro"]~span[data-gl="en"],html[lang^="de"] .guiding-thought span[data-gl="en"]{display:none}
+
+/* ---------- Launch-Readiness Fixes (Onboarding Step 3, Mobile Header, Overlap & Tap Targets) ---------- */
+.ob-email-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 14px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  border: 1.5px solid #d6d3d1;
+  background: #ffffff;
+  color: #030712;
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ob-email-input:focus {
+  outline: none;
+  border-color: #030712;
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.35);
+}
+#obEmailForm .ld-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 12px;
+  background: #030712;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+#obEmailForm .ld-btn-primary:hover {
+  background: #1f2937;
+}
+.ob-skip {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--tbc-muted, #4b5563);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ob-skip:hover {
+  color: #030712;
+  background: rgba(3, 7, 18, 0.04);
+}
+
+/* Keep footer & back-to-top clear of the floating Thought of the Day button */
+body.mode-landing .tbc-footer {
+  padding-bottom: 92px;
+}
+.tbc-back-top {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  right: 16px;
+  bottom: 84px;
+  z-index: 935;
+}
+
+@media (max-width: 680px) {
+  .tbc-nav-inner {
+    gap: 10px;
+  }
+  .tbc-nav-left,
+  .tbc-brand,
+  .tbc-brand-stack {
+    min-width: 0;
+  }
+  .tbc-brand-name {
+    font-size: 0.84rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tbc-nav-right {
+    flex-shrink: 0;
+    gap: 6px;
+  }
+  .tbc-cmd-btn,
+  .tbc-mob-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tbc-hero-platforms a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 4px 2px;
+  }
+  .tbc-hero-trust {
+    text-align: left;
+    margin-inline: auto;
+    max-width: 340px;
+  }
+  .tbc-hero-trust li {
+    text-align: left;
+    justify-content: flex-start;
+  }
+  .tbc-back-top {
+    right: 12px;
+    bottom: 82px;
+  }
+  body.mode-landing .tbc-footer {
+    padding-bottom: 108px;
+  }
+}
