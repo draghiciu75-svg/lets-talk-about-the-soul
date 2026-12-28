@@ -1,6 +1,15 @@
-# Changelog — Not Your Bible Chat
+# Changelog — Let's Talk About the Soul
 
 All notable changes to this project are documented in this file.
+
+## [3.0.0] — 2026-12-28
+### Removed
+- **AI chat, accounts, cloud sync and payment backend** — The site is now static-only, powered by GitHub Pages. The former Netlify/Vercel backend, Stripe payments, and AI chat functionality have been removed.
+- **Netlify backend references** — Cleaned up stale CSP headers and code comments referencing the old `not-your-bible-chat.netlify.app` backend.
+
+### Changed
+- **Static architecture** — The site now uses GitHub Pages for hosting with Formspree for the contact form. Journal and preferences stay in the browser.
+- **Mobile app** — Capacitor-based mobile app for Android/iOS, packaged via GitHub Actions.
 
 ## [2.1.0] — 2026-12-20
 ### Added
