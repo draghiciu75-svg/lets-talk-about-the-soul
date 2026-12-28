@@ -392,7 +392,7 @@
         c1l1: "Get started free (Onboarding)",
         c1l2: "Open app",
         c1l3: "Features & Bible Quiz",
-        c1l4: "Verses by Moment",
+        c1l4: "Anchor Lines",
         c1l5: "iPhone & Android setup",
         col2: "Guides",
         c2l1: "Healing from church-hurt",
