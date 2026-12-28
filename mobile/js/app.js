@@ -136,7 +136,7 @@ async function copyText(txt) {
   toast(t().copied);
 }
 async function shareText(txt) {
-  const full = `${txt}\n\n— Let’s Talk About the Soul`;
+  const full = `${txt}\n\n— \"LET'S TALK ABOUT THE SOUL\"`;
   try { if (navigator.share) { await navigator.share({ text: full }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   copyText(full);
 }
@@ -524,7 +524,7 @@ const acts = {
   exportJournal: () => {
     const notes = [...S.notes].sort((a, b) => b.ts - a.ts);
     if (!notes.length) return;
-    const md = ["# Let’s Talk About the Soul — Journal", "", ...notes.map((n) => `## ${new Date(n.ts).toISOString().slice(0, 10)}\n\n${n.text}\n`)].join("\n");
+    const md = ["# \"LET'S TALK ABOUT THE SOUL\" — Journal", "", ...notes.map((n) => `## ${new Date(n.ts).toISOString().slice(0, 10)}\n\n${n.text}\n`)].join("\n");
     const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a"); a.href = url; a.download = `nybc-journal-${ymd()}.md`;

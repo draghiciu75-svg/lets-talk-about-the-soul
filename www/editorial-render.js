@@ -61,7 +61,7 @@
   const meta = SLUG_META[entry.slug] || { topic: "reading", label: "Reading", image: "../img/editorial/bible.webp", date: "December 14, 2026", isoDate: "2026-12-14", guide: "" };
   const $ = (id) => document.getElementById(id);
   document.documentElement.lang = "en";
-  document.title = v.title + " | Let’s Talk About the Soul";
+  document.title = v.title + " | \"LET'S TALK ABOUT THE SOUL\"";
 
   // Dynamic SEO metadata: canonical, description, Open Graph & BlogPosting JSON-LD
   const SITE_BASE = "https://draghiciu75-svg.github.io/not-your-bible-chat-en";
@@ -99,7 +99,7 @@
           description: v.dek || v.title,
           image: absImg,
           author: { "@type": "Person", name: entry.author || "Constantin Daniel Ziegler" },
-          publisher: { "@type": "Organization", name: "Let’s Talk About the Soul" },
+          publisher: { "@type": "Organization", name: "\"LET'S TALK ABOUT THE SOUL\"" },
           datePublished: isoDate,
           dateModified: isoDate,
           mainEntityOfPage: canonicalUrl
@@ -107,7 +107,7 @@
         {
           "@type": "BreadcrumbList",
           itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Let’s Talk About the Soul", item: `${SITE_BASE}/` },
+            { "@type": "ListItem", position: 1, name: "\"LET'S TALK ABOUT THE SOUL\"", item: `${SITE_BASE}/` },
             { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE_BASE}/blog/` },
             { "@type": "ListItem", position: 3, name: v.title, item: canonicalUrl }
           ]

@@ -530,7 +530,7 @@
     ctx.fillStyle = "#fbbf24";
     ctx.font = "700 26px monospace";
     ctx.textAlign = "left";
-    ctx.fillText("\"Let’s Talk About the Soul\" · " + String(refText || "").toUpperCase().slice(0, 38), 100, 145);
+    ctx.fillText("\"LET'S TALK ABOUT THE SOUL\" · " + String(refText || "").toUpperCase().slice(0, 38), 100, 145);
 
     // Headline
     ctx.fillStyle = "#ffffff";
@@ -891,16 +891,16 @@
           nav: "Comunitate",
           mobNav: "Info",
           brandSub: "20+ ani Counseling · RO · EN · DE",
-          title: "\"Let’s Talk About the Soul\" — Despre & Setări",
+          title: "\"LET'S TALK ABOUT THE SOUL\" — Despre & Setări",
           sub: "Construit din pasiune, nu pentru bani — 20+ ani de consiliere umană & teologie fără dogmatism.",
           mTitle: "Construit din pasiune & 20+ ani de consiliere umană",
-          mDesc: "\"Let’s Talk About the Soul\" a fost creat de Constantin Daniel Ziegler (M.A. Teologie, Friedensau · 20+ ani de consiliere) ca o alternativă onestă și caldă la instituțiile religioase rigide. În această ediție mobilă ai acces liber la chat-ul AI 24/7, reflecțiile zilnice, planurile ghidate și jurnalul privat — fără reclame."
+          mDesc: "\"LET'S TALK ABOUT THE SOUL\" a fost creat de Constantin Daniel Ziegler (M.A. Teologie, Friedensau · 20+ ani de consiliere) ca o alternativă onestă și caldă la instituțiile religioase rigide. În această ediție mobilă ai acces liber la chat-ul AI 24/7, reflecțiile zilnice, planurile ghidate și jurnalul privat — fără reclame."
         },
         en: {
           nav: "Community",
           mobNav: "About",
           brandSub: "by What Remains Sacred",
-          title: "\"Let’s Talk About the Soul\" — About & Settings",
+          title: "\"LET'S TALK ABOUT THE SOUL\" — About & Settings",
           sub: "Built out of passion, not for profit — 20+ years of hands-on counseling & honest theology.",
           mTitle: "Built out of passion & 20+ years of human counseling",
           mDesc: "Created by Constantin Daniel Ziegler (M.A. Theology, Friedensau · 20+ years counseling) as an honest, compassionate alternative to rigid religious institutions. This mobile edition gives you private messages to Constantin, daily reflections, guided plans, and your private journal — completely ad-free."
@@ -909,7 +909,7 @@
           nav: "Community",
           mobNav: "Info",
           brandSub: "20+ J. Beratung · RO · EN · DE",
-          title: "\"Let’s Talk About the Soul\" — Über & Einstellungen",
+          title: "\"LET'S TALK ABOUT THE SOUL\" — Über & Einstellungen",
           sub: "Aus Leidenschaft gebaut, nicht für Geld — 20+ Jahre Beratung & ehrliche Theologie.",
           mTitle: "Aus Leidenschaft & 20+ Jahren Beratung gebaut",
           mDesc: "Erstellt von Constantin Daniel Ziegler (M.A. Theologie, Friedensau · 20+ Jahre Beratung) als ehrliche, warme Alternative zu starren kirchlichen Strukturen. Diese mobile Edition bietet offenen Zugang zu 24/7 AI-Chat, täglichen Impulsen, Plänen und deinem privaten Tagebuch — ganz ohne Werbung."
@@ -2025,7 +2025,7 @@
     sendQuestion(p);
   });
   byId("btnShareDaily").addEventListener("click", async () => {
-    const txt = `${byId("dailyVerseTitle").textContent}\n${byId("dailyVerseQuote").textContent}\n${byId("dailyVerseBody").textContent}\n("Let’s Talk About the Soul" · Constantin Ziegler)`;
+    const txt = `${byId("dailyVerseTitle").textContent}\n${byId("dailyVerseQuote").textContent}\n${byId("dailyVerseBody").textContent}\n("LET'S TALK ABOUT THE SOUL" · Constantin Ziegler)`;
     try {
       await navigator.clipboard.writeText(txt);
       byId("btnShareDaily").textContent = UI[lang].copiedBtn;
@@ -2802,7 +2802,7 @@
       statusEl.textContent = "";
 
       try {
-        const subject = `"Let’s Talk About the Soul" — ${topic} (${lang.toUpperCase()})`;
+        const subject = `"LET'S TALK ABOUT THE SOUL" — ${topic} (${lang.toUpperCase()})`;
         if (!FORMSPREE_ENDPOINT) throw new Error("Formspree endpoint not configured");
         const res = await fetch(FORMSPREE_ENDPOINT, {
           method: "POST",
@@ -2816,7 +2816,7 @@
             language: lang.toUpperCase(),
             message,
             gdpr_art9_consent: "explicit_16plus_yes",
-            source: "\"Let’s Talk About the Soul\"",
+            source: "\"LET'S TALK ABOUT THE SOUL\"",
             page_url: location.href
           })
         });
@@ -2827,7 +2827,7 @@
         statusEl.className = "status-note";
         statusEl.textContent = t.contactSuccess;
       } catch (err) {
-        console.error("[\"Let’s Talk About the Soul\" contact form]", err);
+        console.error("[\"LET'S TALK ABOUT THE SOUL\" contact form]", err);
         statusEl.className = "status-note error";
         statusEl.textContent = t.contactError;
       } finally {
