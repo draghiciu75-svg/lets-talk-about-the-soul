@@ -2846,8 +2846,10 @@
   const bootStart = bootParams.get("start") === "1";
   const bootTab = (bootParams.get("tab") || "").toLowerCase().trim();
   const hash = (location.hash || "").replace("#", "");
-  if (["today", "chat", "explore", "supporter", "admin"].includes(bootTab)) switchTab(bootTab);
-  else if (["today", "chat", "explore", "supporter", "admin"].includes(hash)) switchTab(hash);
+  const allowAdminBoot = bootParams.get("admin") === "1";
+  const allowedTabs = allowAdminBoot ? ["today", "chat", "explore", "supporter", "admin"] : ["today", "chat", "explore", "supporter"];
+  if (allowedTabs.includes(bootTab)) switchTab(bootTab);
+  else if (allowedTabs.includes(hash)) switchTab(hash);
   if (bootTopic || bootQ || bootStart) {
     // Direct links ("Talk it through", "Write to Constantin") must land on the form, not on the home page.
     document.body.classList.remove("mode-landing");
