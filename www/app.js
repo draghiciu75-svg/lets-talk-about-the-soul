@@ -2764,8 +2764,22 @@
     byId("directContactMessage")?.focus();
   });
 
+  const CRISIS_RE = /\b(suicid(?:e|al)|kill myself|end my life|want to die|self[- ]?harm|hurt myself|sinucid|s[ăa]\s+mor|[îi]mi\s+fac\s+r[ăa]u|suizid|selbstmord|umbringen|mir\s+etwas\s+anzutun)\b/i;
+
+  function checkContactCrisis(text) {
+    const banner = byId("directContactCrisisBanner");
+    if (!banner) return false;
+    const hit = CRISIS_RE.test(String(text || ""));
+    banner.hidden = !hit;
+    banner.style.display = hit ? "block" : "none";
+    return hit;
+  }
+
   const directContactForm = byId("directContactForm");
   if (directContactForm) {
+    byId("directContactMessage")?.addEventListener("input", (ev) => {
+      checkContactCrisis(ev.target.value);
+    });
     directContactForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const t = UI[lang];
@@ -2778,6 +2792,7 @@
       const btn = byId("btnDirectContactSubmit");
 
       statusEl.className = "status-note";
+      checkContactCrisis(message);
 
       if (botcheck && botcheck.checked) {
         directContactForm.reset();
@@ -2815,7 +2830,7 @@
             topic,
             language: lang.toUpperCase(),
             message,
-            gdpr_art9_consent: "explicit_16plus_yes",
+            gdpr_art9_consent: "explicit_18plus_yes",
             source: "\"LET'S TALK ABOUT THE SOUL\"",
             page_url: location.href
           })
@@ -2824,6 +2839,7 @@
         if (!res.ok) throw new Error(data.error || "Formspree request failed");
 
         directContactForm.reset();
+        checkContactCrisis("");
         statusEl.className = "status-note";
         statusEl.textContent = t.contactSuccess;
       } catch (err) {
