@@ -7,7 +7,7 @@ Edit or add content in **two simple ways** without touching application code:
 ## Method 1 (Easiest): Admin Studio — Directly in Your Browser
 
 Open the live content studio:
-`https://draghiciu75-svg.github.io/not-your-bible-chat-en/?app=1&tab=admin`
+`https://draghiciu75-svg.github.io/lets-talk-about-the-soul/?app=1&tab=admin`
 
 ### What you can add, edit, or delete visually:
 - **+ Lessons** — Bible lessons & interpretations (shown in *Explore* and fed into AI context)
@@ -19,7 +19,7 @@ Open the live content studio:
 
 ### Publish live with 1 click (GitHub Token — 60-second setup):
 1. Open https://github.com/settings/personal-access-tokens/new
-2. Under **Repository access**, select **Only select repositories** → `not-your-bible-chat-en`.
+2. Under **Repository access**, select **Only select repositories** → `lets-talk-about-the-soul`.
 3. Under **Permissions → Contents**, select **Read and write** and click **Generate token**.
 4. Paste the token (`github_pat_...`) into Admin Studio and click **Unlock Admin**.
 5. Every save commits directly to `www/cloud-content.json` and deploys live in ~1–2 minutes.
@@ -31,7 +31,7 @@ Open the live content studio:
 ## Method 2: Edit Directly on GitHub (No Token, No Build)
 
 Edit `www/cloud-content.json` directly with the pencil icon on GitHub:
-https://github.com/draghiciu75-svg/not-your-bible-chat-en/edit/main/www/cloud-content.json
+https://github.com/draghiciu75-svg/lets-talk-about-the-soul/edit/main/www/cloud-content.json
 
 Top-level sections:
 - `"daily": [...]` — daily reflections

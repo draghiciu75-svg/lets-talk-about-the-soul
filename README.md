@@ -2,7 +2,7 @@
 
 A free site for private messages and 30-minute one-to-one calls with Constantin, plus daily reflections and a journal that stays on the visitor's device. There is no server, AI chat or payment system: the message form is delivered by Formspree.
 
-Live: https://draghiciu75-svg.github.io/not-your-bible-chat-en/
+Live: https://draghiciu75-svg.github.io/lets-talk-about-the-soul/
 
 ## Folders
 

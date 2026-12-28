@@ -2,7 +2,7 @@
 (() => {
 "use strict";
 
-const SITE = "https://draghiciu75-svg.github.io/not-your-bible-chat-en";
+const SITE = "https://draghiciu75-svg.github.io/lets-talk-about-the-soul";
 const VERSION = "2.0.0";
 const KEY = "nybc_m2";
 

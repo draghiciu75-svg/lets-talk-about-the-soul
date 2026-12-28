@@ -64,7 +64,7 @@
   document.title = v.title + " | \"LET'S TALK ABOUT THE SOUL\"";
 
   // Dynamic SEO metadata: canonical, description, Open Graph & BlogPosting JSON-LD
-  const SITE_BASE = "https://draghiciu75-svg.github.io/not-your-bible-chat-en";
+  const SITE_BASE = "https://draghiciu75-svg.github.io/lets-talk-about-the-soul";
   const canonicalUrl = type === "article"
     ? `${SITE_BASE}/blog/article.html?slug=${encodeURIComponent(entry.slug)}`
     : `${SITE_BASE}/podcast/episode.html?slug=${encodeURIComponent(entry.slug)}`;

@@ -3,4 +3,4 @@ Allow: /
 Disallow: /ghid/
 Disallow: /questions/ro/
 Disallow: /questions/de/
-Sitemap: https://draghiciu75-svg.github.io/not-your-bible-chat-en/sitemap.xml
+Sitemap: https://draghiciu75-svg.github.io/lets-talk-about-the-soul/sitemap.xml

@@ -225,7 +225,7 @@
   let adminPassword = store.get("nybc_admin_pass", "");
   let adminUnlocked = false;
   let adminBackend = "github"; // "github" | "netlify"
-  const GH_REPO = "draghiciu75-svg/not-your-bible-chat-en";
+  const GH_REPO = "draghiciu75-svg/lets-talk-about-the-soul";
   const GH_CONTENT_PATH = "www/cloud-content.json";
   let adminConfig = { aiInstructions: "", paymentLinks: { ronUrl: "", eurUrl: "", usdUrl: "" }, supporterCodes: [] };
 
@@ -576,7 +576,7 @@
     ctx.fillText("20+ YRS COUNSELING", 100, 1236);
     ctx.fillStyle = "rgba(255,255,255,0.65)";
     ctx.font = "500 22px monospace";
-    ctx.fillText("draghiciu75-svg.github.io/not-your-bible-chat-en", 100, 1272);
+    ctx.fillText("draghiciu75-svg.github.io/lets-talk-about-the-soul", 100, 1272);
 
     const link = document.createElement("a");
     link.download = "not-your-bible-chat-story.png";
