@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://not-your-bible-chat.netlify.app; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#ffffff" />
   <title>"LET'S TALK ABOUT THE SOUL" — iPhone &amp; Android</title>
@@ -614,11 +614,18 @@
         var dark = document.documentElement.classList.contains("dark");
         themeBtn.textContent = dark ? "☀" : "☾";
       }
-      try { if (JSON.parse(localStorage.getItem("nybc_dark") || "false")) document.documentElement.classList.add("dark"); } catch (_) {}
+      try {
+        var savedDark = localStorage.getItem("lts_dark");
+        if (savedDark === null) savedDark = localStorage.getItem("nybc_dark");
+        if (JSON.parse(savedDark || "false")) document.documentElement.classList.add("dark");
+      } catch (_) {}
       syncTheme();
       themeBtn.addEventListener("click", function () {
         document.documentElement.classList.toggle("dark");
-        try { localStorage.setItem("nybc_dark", JSON.stringify(document.documentElement.classList.contains("dark"))); } catch (_) {}
+        try {
+          localStorage.setItem("lts_dark", JSON.stringify(document.documentElement.classList.contains("dark")));
+          localStorage.removeItem("nybc_dark");
+        } catch (_) {}
         syncTheme();
       });
 
