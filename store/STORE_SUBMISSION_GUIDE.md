@@ -1,6 +1,6 @@
 # Ghid Publicare Android (Google Play) & Apple (App Store)
 
-Aplicația mobilă **Let’s Talk About the Soul** (`app.notyourchurch.biblechat`) este pregătită tehnic cu **Capacitor 7** și pipeline automat GitHub Actions care generează pachetele native (`.apk`, `.aab` și `.ipa` / proiect Xcode) direct din cloud — nu ai nevoie de Android Studio sau Xcode instalate local pe Mac pentru build.
+Aplicația mobilă **Let’s Talk About the Soul** (`app.notyourchurch.biblechat.en`) este pregătită tehnic cu **Capacitor 7** și pipeline automat GitHub Actions care generează pachetele native (`.apk`, `.aab` și `.ipa` / proiect Xcode) direct din cloud — nu ai nevoie de Android Studio sau Xcode instalate local pe Mac pentru build.
 
 ---
 
@@ -35,7 +35,7 @@ Din [Apple Developer Portal](https://developer.apple.com) & [App Store Connect](
 - `APPLE_TEAM_ID` — Team ID (10 caractere)
 - `APPLE_CERT_P12_BASE64` — certificatul **Apple Distribution** exportat `.p12`, codat base64
 - `APPLE_CERT_PASSWORD` — parola fișierului `.p12`
-- `APPLE_PROVISIONING_PROFILE_BASE64` — profilul **App Store Connect** pentru Bundle ID `app.notyourchurch.biblechat`, codat base64
+- `APPLE_PROVISIONING_PROFILE_BASE64` — profilul **App Store Connect** pentru Bundle ID `app.notyourchurch.biblechat.en`, codat base64
 - *(Opțional, pentru upload automat în TestFlight)*:
   - `APP_STORE_CONNECT_API_KEY_ID`
   - `APP_STORE_CONNECT_ISSUER_ID`
@@ -45,9 +45,9 @@ Din [Apple Developer Portal](https://developer.apple.com) & [App Store Connect](
 
 ## 3. Ce este deja configurat pentru a trece de Review (Apple & Google)
 
-- **Apple Guideline 3.1.1 / Google Play Payments:** aplicația nativă detectează mediul Capacitor (`isNative()`) și ascunde linkurile externe Stripe Checkout / Customer Portal, afișând fluxul de activare cu cod de restaurare (model *Reader App*).
-- **Apple Privacy Manifest (`store/ios/PrivacyInfo.xcprivacy`):** injectat automat în `.ipa` la fiecare build (`NSPrivacyTracking = false`, `UserDefaults / CA92.1`).
-- **Apple Guideline 5.1.1 & Google Play Data Deletion:** Politica de confidențialitate (`privacy.html`) și Termenii (`terms.html`) se deschid nativ în interiorul aplicației (modal sigur pentru WKWebView, disponibil și offline), iar în Profil există buton explicit **Șterge cloud & oprește sync** + **Resetează datele locale**.
+- **Apple Guideline 3.1.1 / Google Play Payments:** aplicația nativă nu include plăți, abonamente, Stripe Checkout sau chat AI; toate funcționalitățile locale funcționează direct în aplicație.
+- **Apple Privacy Manifest (`store/ios/PrivacyInfo.xcprivacy`):** injectat automat în `.ipa` la fiecare build (`NSPrivacyTracking = false`, `NSPrivacyCollectedDataTypes = []`, `UserDefaults / CA92.1`).
+- **Apple Guideline 5.1.1 & Google Play Data Deletion:** Politica de confidențialitate (`privacy.html`) și Termenii (`terms.html`) se deschid nativ în interiorul aplicației (modal sigur pentru WKWebView, disponibil și offline), iar în Profil există buton explicit **Resetează datele locale**.
 - **Google Play API 35+ & securitate:** `compileSdkVersion = 35`, `targetSdkVersion = 35`, `android:allowBackup="false"`, `android:usesCleartextTraffic="false"` (exclusiv HTTPS).
 - **Localizări oficiale:** `CFBundleLocalizations` include `en`, `ro`, `de`; Export Compliance `ITSAppUsesNonExemptEncryption = false`.
 - **Verificare automată locală:** rulează oricând `npm run check:store`.
@@ -57,17 +57,15 @@ Din [Apple Developer Portal](https://developer.apple.com) & [App Store Connect](
 ## 4. Răspunsuri gata de copiat pentru formularele Store
 
 ### Google Play — Data Safety
-- **Colectează sau distribuie date?** Da (opțional, pentru funcționalitatea aplicației; nu distribuie terților în scop publicitar).
-- **Date colectate:**
-  - *Device or other IDs* (ID anonim de dispozitiv semnat, strict pentru cota zilnică și sincronizare — criptat în tranzit, nelegat de reclame).
-  - *User content* (mesajele trimise către AI și, doar pentru abonații Premium cu Cloud Sync activ, istoricul/jurnalul sincronizat — criptat în tranzit, cu buton de ștergere în aplicație).
+- **Colectează sau distribuie date?** Nu în mod automat (datele de jurnal și preferințe rămân local pe dispozitiv; mesajele trimise voluntar prin formularul de contact sunt procesate prin Formspree).
+- **Date colectate:** Niciun ID de dispozitiv, niciun cloud sync, niciun SDK de analiză/AI/plăți în aplicația mobilă.
 - **Tracking / Reclame:** **Nu** (`0` SDK-uri de reclame, `0` trackere).
-- **Ștergerea datelor:** Da — direct din aplicație (*Profil → Șterge cloud & oprește sync*) + URL de solicitare: pagina `privacy.html`.
+- **Ștergerea datelor:** Da — direct din aplicație (*Profil → Resetează datele locale*) + URL de solicitare: pagina `privacy.html`.
 
 ### Apple App Store — Privacy Nutrition Labels
 - **Data Used to Track You:** None.
-- **Data Not Linked to You (App Functionality):** Device ID (anonim), Other User Content (mesaje chat & notițe sincronizate opțional pentru Premium).
-- **Age Rating:** `12+` (teme mature/sensibile discutate compasiv + resurse de criză 112/988; fără conținut grafic).
+- **Data Not Collected:** Aplicația mobilă nu colectează `DeviceID`, date AI sau date sincronizate în cloud (`NSPrivacyCollectedDataTypes` este gol).
+- **Age Rating:** `18+` (aliniat cu Termenii și condițiile proiectului).
 
 ---
 
