@@ -8,14 +8,14 @@ body{background:#ffffff;color:#030712;margin:0;-webkit-font-smoothing:antialiase
 .nyq-kicker{display:inline-block;padding:4px 12px;border-radius:999px;background:#fef3c7;font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:#b45309;margin:18px 0 0}
 .nyq-lead{font-size:1.15rem;line-height:1.65;color:#4b5563!important;font-weight:500}
 .nyq-back{display:inline-flex;align-items:center;gap:6px;color:#030712;text-decoration:none;font-weight:700;font-size:.92rem;transition:color .16s ease,transform .16s ease}
-.nyq-back:hover{color:#fe9202}
+.nyq-back:hover{color:#b45309}
 .nyq-ai{margin:32px 0;padding:30px 28px;border-radius:18px;background:linear-gradient(135deg,#cffafe 0%,#fef3c7 100%);border:1px solid #f0eee4;color:#030712}
 .nyq-ai h2{color:#030712}
 .nyq-ai p{color:#4b5563}
 .nyq-button{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:13px 24px;border-radius:12px;background:#030712;color:#ffffff!important;text-decoration:none;font-weight:700;font-size:.95rem;transition:transform .18s ease,background-color .18s ease,box-shadow .18s ease}
 .nyq-button:hover{background:#111827;transform:translateY(-2px);box-shadow:0 14px 28px -10px rgba(3,7,18,.35)}
 .nyq-page li{margin:8px 0;color:#4b5563}
-.nyq-page section a{color:#fe9202;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.nyq-page section a{color:#b45309;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .nyq-page section a:hover{color:#030712}
 .nyq-editorial-note{font-size:.9rem;padding:15px 18px;border-left:4px solid #fbbf24;background:#f9f7f3;border-radius:0 12px 12px 0;color:#4b5563}
 @media(max-width:600px){.nyq-page{padding:30px 18px 60px}.nyq-page section{padding:20px 0}.nyq-ai{padding:22px 18px}}

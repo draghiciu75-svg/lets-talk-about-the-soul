@@ -2849,6 +2849,9 @@
   if (["today", "chat", "explore", "supporter", "admin"].includes(bootTab)) switchTab(bootTab);
   else if (["today", "chat", "explore", "supporter", "admin"].includes(hash)) switchTab(hash);
   if (bootTopic || bootQ || bootStart) {
+    // Direct links ("Talk it through", "Write to Constantin") must land on the form, not on the home page.
+    document.body.classList.remove("mode-landing");
+    document.body.classList.add("mode-app");
     switchTab("chat");
     if (bootTopic) {
       window.__NYBC_OPEN_TOPIC(bootTopic, lang);

@@ -270,3 +270,6 @@ body.mode-app:has(#view-chat.active) .daily-surprise-fab {
 }
 
 .daily-surprise-fab[hidden]{display:none!important}
+
+/* Keep the floating button out of the way of the "Get started" window */
+body:has(#obBackdrop.open) .daily-surprise-fab { display: none; }

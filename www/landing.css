@@ -269,7 +269,7 @@ body.mode-app #landingShell {
 
 .tbc-nav-links a:hover,
 .tbc-nav-links a.active-sec {
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
   background: var(--tbc-orange-soft);
 }
 
@@ -367,7 +367,7 @@ body.mode-app #landingShell {
 
 .tbc-mob-drawer a:hover {
   background: var(--tbc-bg-soft);
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
 }
 
 .tbc-mob-drawer-actions {
@@ -542,7 +542,7 @@ body.mode-app #landingShell {
 }
 
 .tbc-hero-platforms a:hover {
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
 }
 
 .tbc-hero-platforms .sep {
@@ -575,7 +575,7 @@ body.mode-app #landingShell {
   height: 18px;
   border-radius: 50%;
   background: var(--tbc-amber-100);
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
   font-size: 0.7rem;
   font-weight: 800;
   display: grid;
@@ -789,7 +789,7 @@ body.mode-app #landingShell {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
   margin-bottom: 4px;
 }
 
@@ -949,7 +949,7 @@ body.mode-app #landingShell {
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
   margin-bottom: 10px;
 }
 
@@ -993,7 +993,7 @@ body.mode-app #landingShell {
   height: 18px;
   border-radius: 50%;
   background: #fef3c7;
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
   font-size: 0.7rem;
   font-weight: 800;
   display: grid;
@@ -1026,7 +1026,7 @@ body.mode-app #landingShell {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.07em;
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
 }
 
 .tbc-neo-pill {
@@ -1151,7 +1151,7 @@ body.mode-app #landingShell {
 .tbc-journal-prompt-btn:hover {
   border-color: var(--tbc-orange);
   background: var(--tbc-orange-soft);
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
 }
 
 .tbc-journal-input {
@@ -1203,7 +1203,7 @@ body.mode-app #landingShell {
 }
 
 .tbc-lenses-band .tbc-h2 .accent {
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
 }
 
 .tbc-lenses-band .tbc-sub {
@@ -1241,7 +1241,7 @@ body.mode-app #landingShell {
 }
 
 .tbc-lens-tab.active {
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
   border-bottom-color: var(--tbc-orange);
 }
 
@@ -1293,7 +1293,7 @@ body.mode-app #landingShell {
 .tbc-lenses-band .tbc-neo-pill:hover {
   background: #ffffff;
   border-color: var(--tbc-orange);
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
   transform: translateX(4px);
 }
 
@@ -1356,7 +1356,7 @@ body.mode-app #landingShell {
 }
 
 .tbc-lesson-card:hover .tbc-lesson-body h3 {
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
 }
 
 .tbc-lesson-thumb {
@@ -1435,7 +1435,7 @@ body.mode-app #landingShell {
 }
 
 .tbc-lesson-foot strong {
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
 }
 
 /* Founder Video + Community Q&A Strip */
@@ -1497,7 +1497,7 @@ body.mode-app #landingShell {
 }
 
 .tbc-qa-acc summary:hover {
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
 }
 
 .tbc-qa-acc summary::-webkit-details-marker {
@@ -1507,7 +1507,7 @@ body.mode-app #landingShell {
 .tbc-qa-acc summary::after {
   content: "+";
   font-size: 1.2rem;
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
   flex: none;
 }
 
@@ -1523,7 +1523,7 @@ body.mode-app #landingShell {
 }
 
 .tbc-read-more {
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
   font-size: 0.85rem;
   font-weight: 700;
   text-decoration: none;
@@ -1632,7 +1632,7 @@ body.mode-app #landingShell {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
   margin-bottom: 8px;
 }
 
@@ -1774,7 +1774,7 @@ body.mode-app #landingShell {
 }
 
 .tbc-store-badge.alt svg {
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
 }
 
 .tbc-store-badge.alt:hover {
@@ -1881,7 +1881,7 @@ body.mode-app #landingShell {
 
 .tbc-footer-socials a:hover {
   border-color: var(--tbc-orange);
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
 }
 
 .tbc-footer-cols {
@@ -1914,7 +1914,7 @@ body.mode-app #landingShell {
 }
 
 .tbc-footer-cols a:hover {
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
 }
 
 .tbc-footer-bottom {
@@ -2302,7 +2302,7 @@ body.mode-app #landingShell {
 }
 .tbc-cmd-item:hover {
   background: var(--tbc-orange-soft);
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
 }
 .tbc-cmd-item strong {
   display: block;
@@ -2364,7 +2364,7 @@ body.mode-app #landingShell {
 .tbc-safety-pill:hover {
   border-color: var(--tbc-orange);
   background: var(--tbc-orange-soft);
-  color: var(--tbc-orange);
+  color: var(--tbc-link, #b45309);
 }
 
 /* ---------- Smart Sticky Bottom Conversion Bar ---------- */
@@ -2451,7 +2451,7 @@ body.mode-app #landingShell {
 .tbc-blog-body h3 { margin:0 0 9px; font:700 1.18rem/1.28 var(--font-serif); color:var(--tbc-ink); }
 .tbc-blog-body p { margin:0 0 18px; color:var(--tbc-muted); font-size:.9rem; line-height:1.62; }
 .tbc-blog-meta { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:auto; padding-top:13px; border-top:1px solid #f1f0ed; font-size:.76rem; color:var(--tbc-muted); }
-.tbc-blog-meta a { color:var(--tbc-orange); font-size:.8rem; font-weight:800; text-decoration:none; }
+.tbc-blog-meta a { color:var(--tbc-link, #b45309); font-size:.8rem; font-weight:800; text-decoration:none; }
 .tbc-blog-meta a:hover { text-decoration:underline; }
 .tbc-blog-signoff { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-top:48px; padding:28px 30px; border-radius:22px; background:#17191d; color:#fff; }
 .tbc-blog-signoff .tbc-eyebrow { color:#e7b65b; }
@@ -2722,7 +2722,7 @@ body.mode-app #landingShell {
 }
 .tbc-mob-drawer a:hover {
   background: #f9f7f3;
-  color: #fe9202;
+  color: #b45309;
 }
 .tbc-mob-toggle {
   min-width: 44px;
@@ -2795,7 +2795,7 @@ body.mode-app #landingShell {
 }
 .tbc-hero h1 em {
   font-style: normal;
-  color: #fe9202;
+  color: #b45309;
 }
 .tbc-hero-sub {
   order: 2 !important;
@@ -2996,7 +2996,7 @@ body.mode-app #landingShell {
 }
 .tbc-nav-drop-menu a:hover {
   background: #f9f7f3 !important;
-  color: #fe9202 !important;
+  color: #b45309 !important;
 }
 
 /* Responsive breakpoints: tighten nav spacing at 1180px and collapse to drawer at 960px */
@@ -3251,7 +3251,7 @@ body.mode-app #landingShell {
   text-decoration: none;
   transition: color 0.16s ease, transform 0.16s ease;
 }
-.nybc-latest-head a:hover { color: #fe9202; }
+.nybc-latest-head a:hover { color: #b45309; }
 .nybc-post-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3297,7 +3297,7 @@ body.mode-app #landingShell {
   line-height: 1.28;
 }
 .nybc-post-card h3 a { color: #030712; text-decoration: none; transition: color 0.15s ease; }
-.nybc-post-card h3 a:hover { color: #fe9202; }
+.nybc-post-card h3 a:hover { color: #b45309; }
 .nybc-post-card p {
   margin: 0 0 14px;
   color: #4b5563;
@@ -3308,7 +3308,7 @@ body.mode-app #landingShell {
 .nybc-read-more {
   font-size: 0.9rem;
   font-weight: 700;
-  color: #fe9202;
+  color: #b45309;
   text-decoration: none;
   display: inline-flex;
   align-items: center;

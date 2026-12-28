@@ -278,11 +278,6 @@
       newsErr: "Te rog introdu o adresă de email validă.",
       obStep1Title: "Ce te apasă cel mai mult azi?",
       obStep1Sub: "Personalizăm prima ta sesiune exact pe starea ta.",
-      obStep2Title: "Ce ton ți se potrivește cel mai bine?",
-      obStep2Sub: "Îl poți schimba oricând din interiorul aplicației.",
-      obStep3Title: "Planul tău personalizat este gata!",
-      obStep3Sub: "Lasă emailul pentru gândul zilnic gratuit de 2 minute + acces instant:",
-      obEmailBtn: "Intră în aplicația mea personalizată →",
       obSkip: "Continuă direct fără email →"
     },
     en: {
@@ -332,11 +327,6 @@
       newsErr: "Please enter a valid email address.",
       obStep1Title: "What’s weighing on your heart most today?",
       obStep1Sub: "We’ll personalize your first session around what matters right now.",
-      obStep2Title: "Which conversation voice fits you best?",
-      obStep2Sub: "You can switch anytime inside the app.",
-      obStep3Title: "Your personalized plan is ready!",
-      obStep3Sub: "Optional: leave your email for project updates, or jump straight into the app:",
-      obEmailBtn: "Open my personalized app →",
       obSkip: "Skip email & enter app →"
     },
     de: {
@@ -386,11 +376,6 @@
       newsErr: "Bitte gib eine gültige E-Mail-Adresse ein.",
       obStep1Title: "Was bewegt dich heute am meisten?",
       obStep1Sub: "Wir passen deinen Start direkt an deine Situation an.",
-      obStep2Title: "Welcher Gesprächsstil passt zu dir?",
-      obStep2Sub: "Du kannst ihn jederzeit in der App wechseln.",
-      obStep3Title: "Dein persönlicher Plan ist bereit!",
-      obStep3Sub: "Trag deine E-Mail für den kostenlosen 2-Minuten-Tagesimpuls ein:",
-      obEmailBtn: "Meine personalisierte App öffnen →",
       obSkip: "Ohne E-Mail direkt in die App →"
     }
   };
@@ -447,20 +432,6 @@
   let carouselIdx = 0;
   let obTopic = "anxious";
   let obTone = "classic";
-
-  async function submitLeadEmail(email, source, extra) {
-    const payload = Object.assign({ email, source, language: ldLang }, extra || {});
-    try {
-      const r = await fetch(FORMSPREE_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(payload)
-      });
-      return Boolean(r.ok);
-    } catch (_) {
-      return false;
-    }
-  }
 
   function showMode(mode) {
     document.body.classList.toggle("mode-landing", mode === "landing");
@@ -1021,7 +992,7 @@
       "dirTitle", "dirSub", "dirBridge", "pricingTitle", "pricingSub",
       "finalTitle", "finalSub", "finalCta", "faqTitle",
       "newsTitle", "newsSub", "newsBtn", "newsNote",
-      "obStep1Title", "obStep1Sub", "obStep2Title", "obStep2Sub", "obStep3Title", "obStep3Sub", "obEmailBtn", "obSkipBtn"
+      "obStep1Title", "obStep1Sub", "obSkipBtn"
     ];
     ids.forEach((k) => {
       const el = $(`tbc_${k}`) || $(k);
@@ -1081,22 +1052,10 @@
         b.type = "button";
         b.className = "ob-opt";
         b.textContent = o.label;
-        b.addEventListener("click", () => { obTopic = o.key; setObStep(2); });
+        b.addEventListener("click", () => { obTopic = o.key; enterFromTopic(); });
         $("obStep1Opts").appendChild(b);
       });
     }
-    if ($("obStep2Opts")) {
-      $("obStep2Opts").innerHTML = "";
-      opts.s2.forEach((o) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "ob-opt";
-        b.textContent = o.label;
-        b.addEventListener("click", () => { obTone = o.key; setObStep(3); });
-        $("obStep2Opts").appendChild(b);
-      });
-    }
-
     renderCarousel();
     renderBlogHub();
     renderCommunityQuestions();
@@ -1326,11 +1285,17 @@
       const el = $(`obStep${i}`);
       if (el) el.classList.toggle("active", i === n);
     });
-    if ($("obProgressFill")) $("obProgressFill").style.width = `${Math.round((n / 3) * 100)}%`;
+    if ($("obProgressFill")) $("obProgressFill").style.width = `${100}%`;
+  }
+
+  function enterFromTopic() {
+    const d = (LENS_DATA[obTopic] && LENS_DATA[obTopic][ldLang]) || LENS_DATA.anxious.en;
+    enterAppWithPrompt(d.pills[0], "");
   }
 
   function openOnboarding(topic) {
-    if (topic) { obTopic = topic; setObStep(2); } else { setObStep(1); }
+    if (topic) { obTopic = topic; enterFromTopic(); return; }
+    setObStep(1);
     if ($("obBackdrop")) $("obBackdrop").classList.add("open");
   }
 
@@ -1376,7 +1341,7 @@
     }
     else if (params.get("start") === "1") { const questionPrompt = params.get("question") || ""; showMode("landing"); setTimeout(() => { if (questionPrompt) enterAppWithPrompt(questionPrompt, ""); else openOnboarding(""); }, 120); }
     else if (params.get("app") === "1" || params.get("admin") === "1" || params.get("subscribed") === "1") showMode("app");
-    else showMode("landing");
+    else showMode(document.body.classList.contains("mode-app") ? "app" : "landing"); // app.js opens the form for direct links
 
     renderCarousel();
     applyCopy();
@@ -1484,50 +1449,6 @@
 
     if ($("obCloseBtn")) $("obCloseBtn").addEventListener("click", closeOnboarding);
     if ($("obBackdrop")) $("obBackdrop").addEventListener("click", (e) => { if (e.target === $("obBackdrop")) closeOnboarding(); });
-    if ($("obSkipBtn")) {
-      $("obSkipBtn").addEventListener("click", () => {
-        const d = (LENS_DATA[obTopic] && LENS_DATA[obTopic][ldLang]) || LENS_DATA.anxious.ro;
-        enterAppWithPrompt(d.pills[0], "");
-      });
-    }
-
-    if ($("obEmailForm")) {
-      $("obEmailForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const email = ($("obEmailInput")?.value || "").trim();
-        if (!email || !email.includes("@")) {
-          if ($("obEmailStatus")) $("obEmailStatus").textContent = UI_TBC[ldLang].newsErr;
-          return;
-        }
-        if ($("obEmailBtn")) $("obEmailBtn").disabled = true;
-        await submitLeadEmail(email, "Onboarding 3-Step Funnel", { topic: obTopic, tone: obTone });
-        if ($("obEmailBtn")) $("obEmailBtn").disabled = false;
-        const d = (LENS_DATA[obTopic] && LENS_DATA[obTopic][ldLang]) || LENS_DATA.anxious.ro;
-        enterAppWithPrompt(d.pills[0], "");
-      });
-    }
-
-    if ($("tbcNewsForm")) {
-      $("tbcNewsForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const email = ($("tbcNewsEmail")?.value || "").trim();
-        const st = $("tbcNewsStatus");
-        const t = UI_TBC[ldLang] || UI_TBC.ro;
-        if (!email || !email.includes("@")) {
-          if (st) { st.style.color = "#d94426"; st.textContent = t.newsErr; }
-          return;
-        }
-        if ($("tbc_newsBtn")) $("tbc_newsBtn").disabled = true;
-        const ok = await submitLeadEmail(email, "Floating Newsletter Card");
-        if ($("tbc_newsBtn")) $("tbc_newsBtn").disabled = false;
-        if (st) {
-          st.style.color = ok ? "#059669" : "#d94426";
-          st.textContent = ok ? t.newsOk : t.newsErr;
-        }
-        if (ok && $("tbcNewsEmail")) $("tbcNewsEmail").value = "";
-      });
-    }
-
     // Sync aria-pressed on tone toggle buttons
     document.querySelectorAll(".tbc-tone-opt").forEach((btn) => {
       btn.setAttribute("aria-pressed", String(btn.classList.contains("active")));
