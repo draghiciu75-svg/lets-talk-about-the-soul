@@ -224,7 +224,7 @@
 
   let adminPassword = store.get("nybc_admin_pass", "");
   let adminUnlocked = false;
-  let adminBackend = "github"; // "github" | "netlify"
+  let adminBackend = "github";
   const GH_REPO = "draghiciu75-svg/lets-talk-about-the-soul";
   const GH_CONTENT_PATH = "www/cloud-content.json";
   let adminConfig = { aiInstructions: "", paymentLinks: { ronUrl: "", eurUrl: "", usdUrl: "" }, supporterCodes: [] };
