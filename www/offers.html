@@ -344,9 +344,14 @@
     }
     .seg[hidden] { display: none; }
     @media (max-width: 540px) {
+      .nav-in { padding: 0 14px; gap: 8px; }
+      .brand { gap: 8px; min-width: 0; }
+      .brand img { width: 32px; height: 32px; flex: none; }
       .brand small { display: none; }
-      .brand strong { white-space: nowrap; font-size: 0.95rem; }
+      .brand strong { white-space: normal; font-size: 0.78rem; line-height: 1.15; }
       .nav #themeBtn { display: none; }
+      .nav-right { flex: none; }
+      .nav .btn-sm { padding: 7px 12px; font-size: 0.78rem; }
       .phone.android { display: none; }
       .store-btn { flex: 1 1 100%; justify-content: center; }
     }
