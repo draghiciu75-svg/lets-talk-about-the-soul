@@ -2793,7 +2793,7 @@
       const consentCb = byId("directContactConsent");
       if (consentCb && !consentCb.checked) {
         statusEl.className = "status-note error";
-        statusEl.textContent = "Please confirm you are 16+ and tick the GDPR consent box before sending.";
+        statusEl.textContent = "Please confirm you are 18+ and tick the GDPR consent box before sending.";
         return;
       }
 

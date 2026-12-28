@@ -7,7 +7,7 @@ const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), "utf8")
 test("message form has consent, age rule and spam trap", () => {
   const html = read("www/index.html");
   assert.match(html, /id="directContactConsent"[^>]*required/);
-  assert.match(html, /under 18, a parent or guardian agrees/);
+  assert.match(html, /I confirm I am 18\+/);
   assert.match(html, /id="directContactBotcheck"/);
 });
 
@@ -19,6 +19,6 @@ test("only messages and 30-minute calls are offered", () => {
 
 test("privacy and terms state the same age rule", () => {
   for (const file of ["www/privacy.html", "www/terms.html"]) {
-    assert.match(read(file), /If you are under 18, a parent or guardian must agree/, file);
+    assert.match(read(file), /18 or older|Minimum age is <strong>18<\/strong>/, file);
   }
 });
