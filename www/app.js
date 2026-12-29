@@ -894,7 +894,7 @@
           title: "\"LET'S TALK ABOUT THE SOUL\" — Despre & Setări",
           sub: "Construit din pasiune, nu pentru bani — 20+ ani de consiliere umană & teologie fără dogmatism.",
           mTitle: "Construit din pasiune & 20+ ani de consiliere umană",
-          mDesc: "\"LET'S TALK ABOUT THE SOUL\" a fost creat de Constantin Daniel Ziegler (M.A. Teologie, Friedensau · 20+ ani de consiliere) ca o alternativă onestă și caldă la instituțiile religioase rigide. În această ediție mobilă ai acces liber la chat-ul AI 24/7, reflecțiile zilnice, planurile ghidate și jurnalul privat — fără reclame."
+          mDesc: "\"LET'S TALK ABOUT THE SOUL\" a fost creat de Constantin Daniel Ziegler (M.A. Teologie, Friedensau · 20+ ani de conversații pastorale) ca un spațiu uman, onest și lipsit de presiune. Această ediție oferă mesaje private către Constantin (răspuns personal pe email, în limita disponibilității), reflecții publice și jurnalul tău privat salvat local — fără AI și fără reclame."
         },
         en: {
           nav: "Community",
@@ -903,7 +903,7 @@
           title: "\"LET'S TALK ABOUT THE SOUL\" — About & Settings",
           sub: "Built out of passion, not for profit — 20+ years of hands-on counseling & honest theology.",
           mTitle: "Built out of passion & 20+ years of human counseling",
-          mDesc: "Created by Constantin Daniel Ziegler (M.A. Theology, Friedensau · 20+ years counseling) as an honest, compassionate alternative to rigid religious institutions. This mobile edition gives you private messages to Constantin, daily reflections, guided plans, and your private journal — completely ad-free."
+          mDesc: "Created by Constantin Daniel Ziegler (M.A. Theology, Friedensau · 20+ years of pastoral conversations) as an honest, human-led conversation space. This edition offers private messages to Constantin (personal email replies as time allows), public reflections, and your private local journal — with no AI chatbot and zero ads."
         },
         de: {
           nav: "Community",
@@ -912,7 +912,7 @@
           title: "\"LET'S TALK ABOUT THE SOUL\" — Über & Einstellungen",
           sub: "Aus Leidenschaft gebaut, nicht für Geld — 20+ Jahre Beratung & ehrliche Theologie.",
           mTitle: "Aus Leidenschaft & 20+ Jahren Beratung gebaut",
-          mDesc: "Erstellt von Constantin Daniel Ziegler (M.A. Theologie, Friedensau · 20+ Jahre Beratung) als ehrliche, warme Alternative zu starren kirchlichen Strukturen. Diese mobile Edition bietet offenen Zugang zu 24/7 AI-Chat, täglichen Impulsen, Plänen und deinem privaten Tagebuch — ganz ohne Werbung."
+          mDesc: "Erstellt von Constantin Daniel Ziegler (M.A. Theologie, Friedensau · 20+ Jahre Seelsorge-Gespräche) als ehrlicher, menschlicher Gesprächsraum. Diese Edition bietet private Nachrichten an Constantin (persönliche Antwort per E-Mail nach Verfügbarkeit), öffentliche Impulse und dein privates lokales Tagebuch — ohne KI-Chatbot und ohne Werbung."
         }
       }[lang] || {};
       if (byId("sideNavSupporter")) byId("sideNavSupporter").textContent = nativeCopy.nav;
