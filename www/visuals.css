@@ -799,3 +799,29 @@ body.mode-landing #tbcHub {
       url("./img/editorial/hero-armchairs.webp") center / cover no-repeat;
   }
 }
+
+/* === Let's Talk About the Soul: cohesive warm editorial background === */
+body {
+  position: relative;
+  background-color: #f6f3ed;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(248, 244, 236, 0.87) 0%, rgba(244, 239, 229, 0.83) 55%, rgba(248, 244, 236, 0.90) 100%),
+    url("./img/editorial/sunrise.webp") center / cover no-repeat;
+}
+.tbc-hero,
+.tbc-landing,
+.tbc-sec {
+  background-color: transparent;
+}
+.tbc-card,
+.tbc-qa-acc,
+.nybc-card {
+  background: rgba(255, 253, 249, 0.96);
+}
