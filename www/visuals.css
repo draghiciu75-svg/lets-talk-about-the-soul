@@ -761,3 +761,41 @@ body.mode-landing .tbc-btn-dark:hover {
   transform: translateY(-2px);
   box-shadow: var(--nybc-shadow-md);
 }
+
+/* Site-wide atmospheric background — intimate armchairs, high-contrast scrim */
+body.mode-landing {
+  position: relative;
+  background-color: #f6f3ed;
+}
+body.mode-landing::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(246, 243, 237, 0.88) 0%, rgba(246, 243, 237, 0.84) 55%, rgba(246, 243, 237, 0.90) 100%),
+    url("./img/editorial/hero-armchairs.webp") center / cover no-repeat;
+}
+body.mode-landing .tbc-hero {
+  background:
+    linear-gradient(90deg, rgba(16, 24, 22, 0.90) 0%, rgba(16, 24, 22, 0.72) 52%, rgba(16, 24, 22, 0.38) 100%),
+    url("./img/editorial/hero-armchairs.webp") right center / cover no-repeat;
+  color: #fffefa;
+}
+body.mode-landing .tbc-hero h1,
+body.mode-landing .tbc-hero .tbc-hero-sub,
+body.mode-landing .tbc-hero p {
+  color: #fffefa;
+}
+body.mode-landing .nybc-mission,
+body.mode-landing #tbcHub {
+  background: rgba(246, 243, 237, 0.90);
+}
+@media (max-width: 760px) {
+  body.mode-landing .tbc-hero {
+    background:
+      linear-gradient(180deg, rgba(16, 24, 22, 0.88) 0%, rgba(16, 24, 22, 0.78) 100%),
+      url("./img/editorial/hero-armchairs.webp") center / cover no-repeat;
+  }
+}
