@@ -431,16 +431,16 @@ window.NYBC_UI = {
     mobNavAdmin: "Admin",
     proPriceSub: "Kein Vertrag · Jederzeit mit 1 Klick kündbar",
     freeTierList: [
-      "Constantins täglicher Impuls & Vers des Tages",
-      "Komplette Bibliothek: Bibel, Lehren, Tabu-Fragen & Quiz",
-      "Begleitpläne & privates spirituelles Journal",
-      "5 kostenlose Live-KI-Gespräche jeden Tag"
+      "Öffentliche Reflexionen und ehrliche Impulse",
+      "Privates lokales Journal direkt auf deinem Gerät",
+      "Private Nachrichten an Constantin (Antwort per E-Mail nach Verfügbarkeit)",
+      "Keine Werbung, kein KI-Chatbot"
     ],
     proTierList: [
-      "Unbegrenzte 24/7 KI-Gespräche mit Constantins Stimme & Inhalten",
-      "Alle Modi: Beratung (20+ Jahre), Selbstironie & Kluger Humor",
-      "Voller Zugang zu allen geführten Plänen und Tagesimpulsen",
-      "Deckt KI-Serverkosten und hält echte Hilfe für alle offen"
+      "Direkter menschlicher Austausch statt automatisierter Antworten",
+      "30-Minuten-Einzelgespräche im begrenzten Pilotprojekt (per E-Mail bestätigt)",
+      "Klare Grenzen, keine Aufzeichnungen und kein Verkaufsdruck",
+      "Freier Zugang zu öffentlichen Texten im Geist von The Open Door"
     ],
     installTitle: "📲 Auf Android & iPhone installieren",
     installDesc: "Funktioniert als eigenständige App (PWA + Capacitor für App Store & Google Play vorbereitet).",
