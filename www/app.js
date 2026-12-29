@@ -894,7 +894,6 @@
           title: "\"LET'S TALK ABOUT THE SOUL\" — Despre & Setări",
           sub: "Construit din pasiune, nu pentru bani — 20+ ani de consiliere umană & teologie fără dogmatism.",
           mTitle: "Construit din pasiune & 20+ ani de consiliere umană",
-          mDesc: "\"LET'S TALK ABOUT THE SOUL\" a fost creat de Constantin Daniel Ziegler (M.A. Teologie, Friedensau · 20+ ani de consiliere) ca un spațiu pentru întrebări sincere și conversații umane. Poți trimite un mesaj personal, iar jurnalul rămâne stocat local pe dispozitivul tău."
           mDesc: "\"LET'S TALK ABOUT THE SOUL\" a fost creat de Constantin Daniel Ziegler (M.A. Teologie, Friedensau · 20+ ani de conversații pastorale) ca un spațiu uman, onest și lipsit de presiune. Această ediție oferă mesaje private către Constantin (răspuns personal pe email, în limita disponibilității), reflecții publice și jurnalul tău privat salvat local — fără AI și fără reclame."
         },
         en: {
@@ -904,7 +903,6 @@
           title: "\"LET'S TALK ABOUT THE SOUL\" — About & Settings",
           sub: "Built out of passion, not for profit — 20+ years of hands-on counseling & honest theology.",
           mTitle: "Built out of passion & 20+ years of human counseling",
-          mDesc: "Created by Constantin Daniel Ziegler (M.A. Theology, Friedensau · 20+ years of counseling) as a space for honest questions and human conversation. You can send a personal message; your private journal stays on your own device."
           mDesc: "Created by Constantin Daniel Ziegler (M.A. Theology, Friedensau · 20+ years of pastoral conversations) as an honest, human-led conversation space. This edition offers private messages to Constantin (personal email replies as time allows), public reflections, and your private local journal — with no AI chatbot and zero ads."
         },
         de: {
@@ -914,7 +912,6 @@
           title: "\"LET'S TALK ABOUT THE SOUL\" — Über & Einstellungen",
           sub: "Aus Leidenschaft gebaut, nicht für Geld — 20+ Jahre Beratung & ehrliche Theologie.",
           mTitle: "Aus Leidenschaft & 20+ Jahren Beratung gebaut",
-          mDesc: "Erstellt von Constantin Daniel Ziegler (M.A. Theologie, Friedensau · 20+ Jahre Beratung) als Raum für ehrliche Fragen und menschliche Gespräche. Du kannst eine persönliche Nachricht senden; dein privates Tagebuch bleibt auf deinem eigenen Gerät."
           mDesc: "Erstellt von Constantin Daniel Ziegler (M.A. Theologie, Friedensau · 20+ Jahre Seelsorge-Gespräche) als ehrlicher, menschlicher Gesprächsraum. Diese Edition bietet private Nachrichten an Constantin (persönliche Antwort per E-Mail nach Verfügbarkeit), öffentliche Impulse und dein privates lokales Tagebuch — ohne KI-Chatbot und ohne Werbung."
         }
       }[lang] || {};
