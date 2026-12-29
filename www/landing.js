@@ -313,7 +313,7 @@
       dirTitle: "Explore conversations by topic",
       dirSub: "Find a starting point for the question or idea on your mind today.",
       dirBridge: "Start a conversation →",
-      pricingTitle: "Simple, transparent plans — start free, upgrade anytime",
+      pricingTitle: "A direct line to a real person",
       pricingSub: "Send a private message directly to Constantin and receive a personal reply by email. No AI chat and no public comments.",
       finalTitle: "Ready for a more meaningful conversation?",
       finalSub: "Bring your questions, curiosity, and perspective. There is room for all three.",
@@ -602,7 +602,7 @@
     en: {
       heroSecondary: "Open Chat Directly ↗",
       heroTrust: [
-        "3-minute daily reflections",
+        "Short editorial reflections",
         "Private messages to Constantin · personal replies",
         "Web app — add to iPhone & Android home screen"
       ],
@@ -617,12 +617,12 @@
       aiTagGentle: "GENTLE COUNSELING MODE",
       featEyebrow: "Complete product experience",
       f1Num: "01 · PRIVATE QUESTIONS, PERSONAL REPLIES",
-      f2Num: "02 · INTERACTIVE BIBLE QUIZ",
-      f3Num: "03 · MOOD VERSES & 3-MIN DAILY RHYTHM",
+      f2Num: "02 · QUESTIONS & PERSPECTIVES",
+      f3Num: "03 · SHORT REFLECTIONS",
       f4Num: "04 · PRIVATE JOURNAL & REAL THEOLOGIAN",
       f1Cta: "Write to Constantin →",
-      f2Cta: "Play Full Quiz in App →",
-      f3Cta: "Open Today's Reflection →",
+      f2Cta: "Explore questions →",
+      f3Cta: "Read reflections →",
       f4Cta: "Open Private Journal →",
       f1Bullets: [
         "Write in your own words, at your own pace",
@@ -640,9 +640,9 @@
         "Clean visual Story cards ready to save or share"
       ],
       f4Bullets: [
-        "100% private offline journal stored locally on your device",
-        "Gentle reflection prompts for emotional clarity",
-        "Optional real human 1-on-1 talks via \"What Remains Sacred\""
+        "Your journal entries stay locally on your device",
+        "Gentle prompts for personal reflection",
+        "Ask about a limited 30-minute pilot conversation with Constantin"
       ],
       breathLabel: "🌬️ 60s calming breath included · + Audio",
       breathBtn: "Open →",
@@ -655,7 +655,7 @@
         "The question I haven't asked aloud"
       ],
       lensEyebrow: "Interactive topic lenses",
-      lensSub: "Choose a lens, read the anchor verse, and jump straight into an honest chat on your exact question.",
+      lensSub: "Choose a topic, explore a perspective, and use it to shape your own question.",
       lensBadge: "\"LET'S TALK ABOUT THE SOUL\" · Active Lens",
       libEyebrow: "Editorial Library",
       libReadTime: "4 min read",
@@ -667,8 +667,8 @@
         { id: "peace", label: "Daily Peace" }
       ],
       videoTag: "Why this app exists",
-      freeStripTitle: "🎁 Free",
-      freeStripDesc: "Includes private messages to Constantin, editorial reflections, and a private offline journal. Zero ads.",
+      freeStripTitle: "Open access",
+      freeStripDesc: "Send a private message to Constantin, explore editorial reflections, and keep a personal journal on your own device. No ads.",
       freeStripBtn: "Start Free →",
       pricingSafety: "Personal messages are not an emergency service or a substitute for professional care. In an emergency, call 112.",
       demos: [
@@ -760,10 +760,10 @@
         { id: "peace", label: "Täglicher Frieden" }
       ],
       videoTag: "Warum es diese App gibt",
-      freeStripTitle: "🎁 Kostenlos-Plan — 0 € dauerhaft",
-      freeStripDesc: "Enthält 5 KI-Chats täglich, Tagesimpuls, Stimmungsverse, Bibel-Quiz und privates Offline-Journal. Ohne Werbung.",
+      freeStripTitle: "Offener Zugang",
+      freeStripDesc: "Sende Constantin eine persönliche Nachricht, lies redaktionelle Reflexionen und nutze dein privates Tagebuch auf deinem eigenen Gerät. Ohne Werbung.",
       freeStripBtn: "Kostenlos starten →",
-      pricingSafety: "🛡️ KI kann Fehler machen und ersetzt keine Psychotherapie. Bei akuten Krisen: 0800 111 0 111 (DE), 112 (EU) oder 988 (US).",
+      pricingSafety: "Persönliche Nachrichten sind keine medizinische oder psychotherapeutische Hilfe und kein Notfalldienst. Bei akuter Gefahr wende dich an den örtlichen Notruf.",
       demos: [
         {
           chip: "Wenn Gott schweigt",
