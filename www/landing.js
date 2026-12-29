@@ -600,7 +600,7 @@
       ]
     },
     en: {
-      heroSecondary: "Open Chat Directly ↗",
+      heroSecondary: "Write to Constantin ↗",
       heroTrust: [
         "Short editorial reflections",
         "Private messages to Constantin · personal replies",
@@ -609,13 +609,13 @@
       deviceStatus: "Example · not a live chat",
       tonePlayful: "😏 Witty",
       toneGentle: "🤍 Gentle",
-      devicePromptsLbl: "Tap a real question to test right here:",
-      deviceOpenBtn: "Continue this conversation in App →",
-      stagePill1: "🔥 3-min daily rhythm",
+      devicePromptsLbl: "A question to bring to the conversation:",
+      deviceOpenBtn: "Send Constantin a private message →",
+      stagePill1: "Open questions · thoughtful reflections",
       stagePill2: "🛡️ Crisis-safe · 988 / 112",
       aiTagPlayful: "WITTY & SELF-IRONIC MODE",
       aiTagGentle: "GENTLE COUNSELING MODE",
-      featEyebrow: "Complete product experience",
+      featEyebrow: "A space for human conversation",
       f1Num: "01 · PRIVATE QUESTIONS, PERSONAL REPLIES",
       f2Num: "02 · QUESTIONS & PERSPECTIVES",
       f3Num: "03 · SHORT REFLECTIONS",
@@ -630,14 +630,14 @@
         "Not an emergency service: in a crisis, call 988 or 112"
       ],
       f2Bullets: [
-        "Short, curious questions with instant insight after every answer",
-        "Zero shame if you miss one — learning stays relaxed",
-        "Try the live mini-quiz right here on the right"
+        "Questions that invite you to examine assumptions",
+        "Different perspectives are welcome",
+        "No test, score, or expected belief"
       ],
       f3Bullets: [
-        "Tap how your heart feels and get an honest verse with zero clichés",
-        "Built-in audio + 60-second calming breath exercise",
-        "Clean visual Story cards ready to save or share"
+        "Short editorial reflections on faith, doubt, and everyday life",
+        "Ideas to consider at your own pace",
+        "No daily streaks or pressure to keep up"
       ],
       f4Bullets: [
         "Your journal entries stay locally on your device",
