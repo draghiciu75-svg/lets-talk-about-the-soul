@@ -270,6 +270,15 @@
       "prompt": "What slow healing do I need to honor instead of rush?",
       "verse": "",
       "lang": "en"
+    },
+    {
+      "id": "d31",
+      "ref": "Questions Worth Asking",
+      "title": "Questions Worth Asking",
+      "body": "“Life is full of questions you can’t answer. Religion is full of answers you can’t question.” Not a verdict on what you should believe — simply a conversation starter for anyone sitting between mystery and inherited certainty.",
+      "prompt": "What is one question you felt you weren’t allowed to ask — and how does it sound to you today?",
+      "verse": "",
+      "lang": "en"
     }
   ],
   "qas": [],
