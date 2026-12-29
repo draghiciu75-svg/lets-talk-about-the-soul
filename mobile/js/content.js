@@ -273,7 +273,7 @@ window.NYBC_UI = {
       "Supports personal conversations and keeps this space open to everyone"
     ],
     installTitle: "📲 Install on Android & iPhone",
-    installDesc: "Works as a standalone mobile app (PWA + Capacitor configured for App Store & Google Play).",
+    installDesc: "Works as an installable web app (PWA) on your phone's home screen.",
     btnInstallPwa: "Install App Now",
     installIos: "<strong>iPhone / iPad (Safari):</strong> Tap Share (↑) → Add to Home Screen.",
     installAndroid: "<strong>Android (Chrome):</strong> Tap menu ⋮ → Install app.",

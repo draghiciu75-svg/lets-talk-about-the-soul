@@ -1546,6 +1546,7 @@
   }
 
   function renderAdminLists() {
+    if (!byId("adminLessonsList")) return;
     // 1. Lessons
     const lsBox = byId("adminLessonsList");
     lsBox.innerHTML = "";
@@ -2424,7 +2425,7 @@
   if (byId("btnCancelDailyEdit")) {
     byId("btnCancelDailyEdit").addEventListener("click", () => {
       byId("dailyAdminForm").reset();
-      byId("daDate").value = todayKey();
+      if (byId("daDate")) byId("daDate").value = todayKey();
       if (byId("daEditId")) byId("daEditId").value = "";
       byId("btnSaveDaily").textContent = "Publish Daily Reflection";
       byId("btnCancelDailyEdit").style.display = "none";
@@ -2454,7 +2455,7 @@
         const data = await adminPost(payload);
         cloudDaily = (data.daily || []).map((x) => ({ ...x, isCloud: true }));
         byId("dailyAdminForm").reset();
-        byId("daDate").value = todayKey();
+        if (byId("daDate")) byId("daDate").value = todayKey();
         if (byId("daEditId")) byId("daEditId").value = "";
         byId("btnSaveDaily").textContent = "Publish Daily Reflection";
         if (byId("btnCancelDailyEdit")) byId("btnCancelDailyEdit").style.display = "none";
@@ -2475,7 +2476,7 @@
     else customDaily.unshift({ ...payload, id: localId });
     store.set("nybc_custom_daily", customDaily);
     byId("dailyAdminForm").reset();
-    byId("daDate").value = todayKey();
+    if (byId("daDate")) byId("daDate").value = todayKey();
     if (byId("daEditId")) byId("daEditId").value = "";
     byId("btnSaveDaily").textContent = "Publish Daily Reflection";
     if (byId("btnCancelDailyEdit")) byId("btnCancelDailyEdit").style.display = "none";
@@ -2860,7 +2861,7 @@
   }
 
   // Boot
-  byId("daDate").value = todayKey();
+  if (byId("daDate")) byId("daDate").value = todayKey();
   applyLanguage(lang);
   const bootParams = new URLSearchParams(location.search);
   const bootTopic = (bootParams.get("topic") || "").toLowerCase().trim();
