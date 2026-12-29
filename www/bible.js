@@ -17,7 +17,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
-const getLang = () => (LANGS.includes(document.documentElement.lang) ? document.documentElement.lang : "ro");
+const getLang = () => (LANGS.includes(document.documentElement.lang) ? document.documentElement.lang : "en");
 // Works under a sub-path such as /not-your-bible-chat/ : "/bible/x.svg" -> "./bible/x.svg"
 const asset = (p) => new URL(String(p).replace(/^\/+/, "./"), document.baseURI).href;
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };

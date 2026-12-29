@@ -481,12 +481,13 @@
   }
 
   function updateAdminUI() {
+    if (!byId("adminLoginForm")) return;
     const t = UI[lang];
-    byId("adminStateText").textContent = adminUnlocked ? t.adminUnlocked : t.adminLocked;
+    if (byId("adminStateText")) byId("adminStateText").textContent = adminUnlocked ? t.adminUnlocked : t.adminLocked;
     byId("adminLoginForm").style.display = adminUnlocked ? "none" : "flex";
-    byId("btnAdminLogout").style.display = adminUnlocked ? "inline-flex" : "none";
-    byId("btnAdminLogin").textContent = t.adminBtnUnlock;
-    byId("btnAdminLogout").textContent = t.adminBtnLogout;
+    if (byId("btnAdminLogout")) byId("btnAdminLogout").style.display = adminUnlocked ? "inline-flex" : "none";
+    if (byId("btnAdminLogin")) byId("btnAdminLogin").textContent = t.adminBtnUnlock;
+    if (byId("btnAdminLogout")) byId("btnAdminLogout").textContent = t.adminBtnLogout;
   }
 
   /* ==================== VIRAL 1080x1350 STORY CARD PNG GENERATOR ==================== */
@@ -1827,7 +1828,7 @@
   }
 
   function applyLanguage(newLang) {
-    lang = UI[newLang] ? newLang : "ro";
+    lang = UI[newLang] ? newLang : "en";
     store.set("nybc_lang", lang);
     document.documentElement.lang = lang;
     const t = UI[lang];
@@ -2344,6 +2345,7 @@
     });
   }
 
+  if (byId("adminLoginForm")) {
   byId("adminLoginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const pass = byId("adminPasswordInput").value.trim();
@@ -2710,13 +2712,14 @@
     }
   });
 
-  byId("btnExportJson").addEventListener("click", async () => {
+  byId("btnExportJson")?.addEventListener("click", async () => {
     const json = JSON.stringify(buildCloudExportDoc(), null, 2);
     try {
       await navigator.clipboard.writeText(json);
-      byId("lessonStatus").textContent = "✓ cloud-content.json copied to clipboard!";
+      if (byId("lessonStatus")) byId("lessonStatus").textContent = "✓ cloud-content.json copied to clipboard!";
     } catch (_) {}
   });
+  }
 
   // PWA & Mobile Viewport
   const ua = navigator.userAgent || "";

@@ -1304,21 +1304,8 @@
   }
 
   function setupAdminVisibility() {
-    const params = new URLSearchParams(location.search);
-    const hasParam = params.get("admin") === "1";
-    let hasPass = false;
-    try { hasPass = Boolean(JSON.parse(localStorage.getItem("nybc_admin_pass") || '""')); } catch (_) {}
-    const adminBtns = document.querySelectorAll('[data-tab="admin"]');
-    if (!hasParam && !hasPass) adminBtns.forEach((b) => b.classList.add("admin-nav-hidden"));
-    if ($("btnFounderAdminLink")) {
-      $("btnFounderAdminLink").addEventListener("click", (e) => {
-        e.preventDefault();
-        adminBtns.forEach((b) => b.classList.remove("admin-nav-hidden"));
-        showMode("app");
-        const sa = document.querySelector('.side-nav-btn[data-tab="admin"]');
-        if (sa) sa.click();
-      });
-    }
+    // Public build: Founder Admin CMS is intentionally removed from the live client.
+    try { localStorage.removeItem("nybc_admin_pass"); } catch (_) {}
   }
 
   function bootLanding() {
